@@ -136,6 +136,38 @@ test('klik Terbitkan hanya deploy tanpa unduh, unduh manual tetap di Kelola data
   assert.match(js, /localStorage\.removeItem\('gh-token'\)/);
 });
 
+test('draf editor tersimpan otomatis dan dipulihkan setelah refresh', () => {
+  const js = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
+  assert.match(js, /undangan:editor-draft/);
+  assert.match(js, /function saveDraft\(/);
+  assert.match(js, /localStorage\.setItem\(DRAFT_KEY/);
+  assert.match(js, /localStorage\.getItem\(DRAFT_KEY/);
+  assert.match(js, /editorForm'\)\.addEventListener\('input', scheduleSaveDraft\)/);
+  assert.match(js, /editorForm'\)\.addEventListener\('change', scheduleSaveDraft\)/);
+  assert.match(js, /if \(!restoreDraft\(\)\) populate\(baseConfig\)/);
+  const resetStart = js.indexOf("byId('btnReset')");
+  const resetHandler = js.slice(resetStart, js.indexOf("byId('btnLogout')", resetStart));
+  assert.match(resetHandler, /clearDraft\(\)/);
+  const pubStart = js.indexOf("byId('btnPublish')");
+  const pubHandler = js.slice(pubStart, js.indexOf("byId('btnDownloadManual')", pubStart));
+  assert.match(pubHandler, /saveDraft\(cfg\)/);
+});
+
+test('hasil Terbitkan terlihat dari tombol dan memakai Git Data API untuk berkas besar', () => {
+  const js = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
+  assert.match(js, /function setPublishStatus\(/);
+  assert.match(js, /editorStatus'\)\.scrollIntoView/);
+  assert.match(js, /btn\.textContent = 'Menerbitkan\.\.\.'/);
+  assert.match(js, /btn\.textContent = 'Terbitkan'/);
+  assert.match(js, /setPublishStatus\('Berhasil diterbitkan!/);
+  assert.match(js, /\/git\/blobs/);
+  assert.match(js, /\/git\/trees/);
+  assert.match(js, /\/git\/commits/);
+  assert.match(js, /\/git\/refs\/heads\//);
+  assert.match(js, /'Authorization': 'Bearer ' \+ token/);
+  assert.equal(js.includes("'/contents/'"), false);
+});
+
 test('sesi login editor tidak disimpan sehingga refresh meminta kata sandi lagi', () => {
   const js = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
   assert.equal(js.includes('sessionStorage'), false);

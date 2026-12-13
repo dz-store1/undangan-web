@@ -81,10 +81,31 @@ Halaman `editor.html` adalah web editor manual tanpa server:
 5. Cadangan manual tetap tersedia di *Kelola data*: **Unduh config.js**
    (ganti berkas di repo, commit, push sendiri), **Unduh JSON**, dan
    **Impor JSON** untuk melanjutkan mengedit kapan saja.
-6. Tampilan pemilih tanggal mengikuti locale browser/perangkat;
+6. Draf editan (termasuk foto yang sudah dipilih) tersimpan otomatis
+   di browser ini dan dipulihkan setelah refresh — login tetap diminta
+   setiap kali halaman dimuat. Draf hanya ada di browser/perangkat
+   ini; **Muat Ulang dari config.js** membuang draf dan kembali ke
+   konfigurasi situs live. Setelah *Terbitkan* berhasil, draf tetap
+   dipertahankan sampai situs live selesai terbit ulang.
+7. Tampilan pemilih tanggal mengikuti locale browser/perangkat;
    selalu periksa ringkasan berbahasa Indonesia di bawah field
    tanggal (“28 Desember 2026, Pukul 07.00–09.00 WIB”) sebagai
    konfirmasi hasil akhir tanggal dan jam yang tersimpan.
+
+### Jika Terbitkan belum mengubah situs
+
+- Baca pesan status yang muncul setelah klik **Terbitkan** (halaman
+  otomatis bergeser ke pesan itu; tombol juga berubah menjadi
+  *Menerbitkan...* selama proses).
+- Token harus berupa classic token dengan scope `repo`, atau
+  fine-grained token khusus repo ini dengan izin **Contents:
+  Read and write**. Bila token lama salah/kedaluwarsa, klik
+  **Hapus token GitHub** di *Kelola data*, lalu klik **Terbitkan**
+  lagi dan masukkan token baru.
+- Tunggu ±1–2 menit (GitHub Pages menerbitkan ulang dari commit
+  baru), lalu hard refresh (`Ctrl+F5`) halaman undangan.
+- Pastikan ada commit `feat: update config dari editor statis` di
+  halaman commits repo; tanpa commit itu, terbit belum terjadi.
 
 ### Mengganti kata sandi editor
 

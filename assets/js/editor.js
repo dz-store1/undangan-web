@@ -17,11 +17,17 @@
   var baseConfig = JSON.parse(JSON.stringify(window.CONFIG || {}));
   var currentConfig = JSON.parse(JSON.stringify(baseConfig));
   var photoData = {}; // key -> dataURL sesudah dikecilkan, kosong = pakai path config
+  var DRAFT_KEY = 'undangan:editor-draft';
+  var draftTimer = null;
 
   function byId(id) { return document.getElementById(id); }
   function val(id) { var el = byId(id); return el ? el.value.trim() : ''; }
   function setVal(id, value) { var el = byId(id); if (el) el.value = value == null ? '' : value; }
   function setStatus(msg) { var el = byId('editorStatus'); if (el) el.textContent = msg || ''; }
+  function setPublishStatus(msg) {
+    setStatus(msg);
+    if (byId('editorStatus')) byId('editorStatus').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
   function tzMinutes() { return parseInt(byId('f-tzOffset').value, 10) || 420; }
 
@@ -76,7 +82,12 @@
     var src = photoData[key] || fallbackPath || 'assets/img/cover.svg';
     if (img) img.src = src;
     var fileName = byId('filename-' + key);
-    if (fileName && !photoData[key]) fileName.textContent = 'Foto bawaan template';
+    if (fileName && !photoData[key]) {
+      var isSavedPhoto = !!(fallbackPath && fallbackPath.indexOf('data:') === 0);
+      fileName.textContent = isSavedPhoto ? 'Foto tersimpan (draf terakhir)' : 'Foto bawaan template';
+      var pickerTitle = byId('pickertitle-' + key);
+      if (pickerTitle && isSavedPhoto) pickerTitle.textContent = 'Ganti foto';
+    }
   }
 
   function handlePhoto(key, file) {
@@ -88,6 +99,7 @@
       if (fileNameEl) fileNameEl.textContent = file.name;
       var pickerTitle = byId('pickertitle-' + key);
       if (pickerTitle) pickerTitle.textContent = 'Ganti foto';
+      scheduleSaveDraft();
       setStatus('Foto dimuat dari berkas Anda. Klik Pratinjau untuk melihat, atau Terbitkan untuk mengunggah ke GitHub.');
     }).catch(function () {
       setStatus('Gagal membaca berkas gambar. Coba berkas JPG/PNG lain.');
@@ -285,6 +297,39 @@
     return cfg;
   }
 
+  /* ---------- Draf editor: tersimpan otomatis di browser ini ---------- */
+  function saveDraft(cfgToSave) {
+    try {
+      var cfg = cfgToSave || collectConfig();
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: new Date().toISOString(), config: cfg }));
+      return true;
+    } catch (e) {
+      setStatus('Draf tidak dapat disimpan di browser (penyimpanan penuh?). Foto terlalu besar: coba gambar yang lebih kecil.');
+      return false;
+    }
+  }
+
+  function scheduleSaveDraft() {
+    if (draftTimer) window.clearTimeout(draftTimer);
+    draftTimer = window.setTimeout(function () { saveDraft(); }, 300);
+  }
+
+  function clearDraft() {
+    try { window.localStorage.removeItem(DRAFT_KEY); } catch (e) { /* abaikan */ }
+  }
+
+  function restoreDraft() {
+    try {
+      var raw = window.localStorage.getItem(DRAFT_KEY);
+      if (!raw) return false;
+      var data = JSON.parse(raw);
+      if (!data || !data.config) return false;
+      populate(Logic.mergeConfig(baseConfig, data.config));
+      setStatus('Draf editan terakhir dipulihkan dari browser ini. Klik Terbitkan untuk mengunggah ke GitHub, atau Muat Ulang dari config.js untuk membuang draf.');
+      return true;
+    } catch (e) { return false; }
+  }
+
   function download(filename, text, mime) {
     var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
     var a = document.createElement('a');
@@ -314,50 +359,63 @@
     });
   }
 
-  // Terbitkan: update assets/js/config.js di repo lalu commit via GitHub REST API.
-  // GitHub Pages menerbitkan ulang situs dari commit itu (±1 menit).
+  // Terbitkan lewat Git Data API (ref -> blob -> tree -> commit -> ref),
+  // sama seperti git push biasa dan tahan berkas besar berisi foto.
+  // GitHub Pages menerbitkan ulang situs dari commit baru (±1 menit).
   async function deployToGitHub(cfg) {
     var token = await promptGitHubToken();
     if (!token) {
-      setStatus('Terbit dibatalkan: token GitHub tidak dimasukkan.');
+      setPublishStatus('Terbit dibatalkan: token GitHub tidak dimasukkan.');
       return false;
     }
-    setStatus('Sedang menerbitkan ke GitHub...');
+    setPublishStatus('Sedang menerbitkan ke GitHub...');
     var encoded = btoa(unescape(encodeURIComponent(Logic.serializeConfig(cfg))));
-    var repo = 'dz-store1/undangan-web';
-    var path = 'assets/js/config.js';
+    var apiBase = 'https://api.github.com/repos/dz-store1/undangan-web';
+    var headers = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' };
+    function postJson(urlPath, body) {
+      return fetch(apiBase + urlPath, {
+        method: 'POST', headers: headers, body: JSON.stringify(body)
+      });
+    }
     try {
-      var getShaResponse = await fetch('https://api.github.com/repos/' + repo + '/contents/' + path, {
-        headers: { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json' }
-      });
-      if (getShaResponse.status !== 200) {
-        setStatus('Gagal menerbitkan: token tidak valid atau tidak punya izin repo ini. Hapus token lama di Kelola data, lalu coba lagi.');
+      var refRes = await fetch(apiBase + '/git/ref/heads/main', { headers: headers });
+      if (refRes.status !== 200) {
+        setPublishStatus('Gagal menerbitkan: token tidak valid atau tidak punya izin repo ini. Hapus token lama di Kelola data, lalu coba lagi.');
         return false;
       }
-      var sha = (await getShaResponse.json()).sha;
-      var putResponse = await fetch('https://api.github.com/repos/' + repo + '/contents/' + path, {
-        method: 'PUT',
-        headers: {
-          'Authorization': 'token ' + token,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/vnd.github+json'
-        },
-        body: JSON.stringify({
-          message: 'feat: update config dari editor statis',
-          content: encoded,
-          sha: sha,
-          branch: 'main'
-        })
+      var headSha = (await refRes.json()).object.sha;
+      var headCommitRes = await fetch(apiBase + '/git/commits/' + headSha, { headers: headers });
+      if (!headCommitRes.ok) throw new Error('commit');
+      var baseTree = (await headCommitRes.json()).tree.sha;
+
+      var blobRes = await postJson('/git/blobs', { content: encoded, encoding: 'base64' });
+      if (!blobRes.ok) throw new Error('blob');
+      var blobSha = (await blobRes.json()).sha;
+
+      var treeRes = await postJson('/git/trees', {
+        base_tree: baseTree,
+        tree: [{ path: 'assets/js/config.js', mode: '100644', type: 'blob', sha: blobSha }]
       });
-      if (!putResponse.ok) {
-        setStatus('Gagal menerbitkan ke GitHub (HTTP ' + putResponse.status + '). Coba klik Terbitkan lagi.');
-        return false;
-      }
+      if (!treeRes.ok) throw new Error('tree');
+      var newTree = (await treeRes.json()).sha;
+
+      var commitRes = await postJson('/git/commits', {
+        message: 'feat: update config dari editor statis',
+        tree: newTree,
+        parents: [headSha]
+      });
+      if (!commitRes.ok) throw new Error('commit baru');
+      var newCommit = (await commitRes.json()).sha;
+
+      var patchRes = await fetch(apiBase + '/git/refs/heads/main', {
+        method: 'PATCH', headers: headers, body: JSON.stringify({ sha: newCommit, force: false })
+      });
+      if (!patchRes.ok) throw new Error('ref');
     } catch (e) {
-      setStatus('Gagal menerbitkan ke GitHub: periksa koneksi internet Anda, lalu coba Terbitkan lagi.');
+      setPublishStatus('Gagal menerbitkan ke GitHub: periksa koneksi internet dan token Anda, lalu coba Terbitkan lagi.');
       return false;
     }
-    setStatus('Berhasil diterbitkan! Situs live update dalam ±1 menit.');
+    setPublishStatus('Berhasil diterbitkan! Situs live update dalam ±1 menit.');
     return true;
   }
 
@@ -369,6 +427,8 @@
       });
     });
     byId('f-tzOffset').addEventListener('change', refreshEventTimesFromDataset);
+    byId('editorForm').addEventListener('input', scheduleSaveDraft);
+    byId('editorForm').addEventListener('change', scheduleSaveDraft);
     ['akad', 'resepsi'].forEach(function (key) {
       ['startdate', 'starttime', 'enddate', 'endtime'].forEach(function (part) {
         byId('event-' + key + '-' + part).addEventListener('input', function () { updateEventSummary(key); });
@@ -395,7 +455,15 @@
       if (!cfg) return;
       var btn = byId('btnPublish');
       btn.disabled = true;
-      deployToGitHub(cfg).then(function () { btn.disabled = false; }, function () { btn.disabled = false; });
+      btn.textContent = 'Menerbitkan...';
+      deployToGitHub(cfg).then(function (ok) {
+        btn.disabled = false;
+        btn.textContent = 'Terbitkan';
+        if (ok) { baseConfig = clone(cfg); currentConfig = clone(cfg); saveDraft(cfg); }
+      }, function () {
+        btn.disabled = false;
+        btn.textContent = 'Terbitkan';
+      });
     });
 
     byId('btnDownloadManual').addEventListener('click', function () {
@@ -432,19 +500,20 @@
     });
 
     byId('btnReset').addEventListener('click', function () {
+      clearDraft();
       populate(baseConfig);
-      setStatus('Formulir dimuat ulang dari config.js situs ini.');
+      setStatus('Formulir dimuat ulang dari config.js situs ini. Draf tersimpan dibuang.');
     });
 
     byId('btnLogout').addEventListener('click', function () {
-      if (!window.confirm('Keluar dari editor? Perubahan yang belum diterbitkan akan hilang dari formulir ini.')) return;
+      if (!window.confirm('Keluar dari editor? Draf editan tetap tersimpan di browser ini dan dipulihkan setelah Anda masuk lagi.')) return;
       byId('loginPassword').value = '';
       showLogin();
     });
 
     byId('editorForm').addEventListener('submit', function (ev) { ev.preventDefault(); });
 
-    populate(baseConfig);
+    if (!restoreDraft()) populate(baseConfig);
   }
 
   byId('loginForm').addEventListener('submit', function (ev) {

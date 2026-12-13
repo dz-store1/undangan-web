@@ -112,20 +112,30 @@
 
 .editor-bottombar {
   position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 30;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  max-width: 856px;
-  margin: 0 auto;
   background: var(--color-paper);
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
+  border-bottom: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
   box-sizing: border-box;
+}
+@media (min-width: 640px) {
+  .editor-bottombar {
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: 856px;
+    margin: 0 auto;
+    border-bottom: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
 }
 .editor-bottombar .btn { min-width: 0; min-height: 52px; font-size: 15px; white-space: normal; text-align: center; padding-left: 12px; padding-right: 12px; }
 .editor-bottombar .btn:disabled { background: var(--color-sage-soft); color: var(--color-muted); cursor: wait; }
