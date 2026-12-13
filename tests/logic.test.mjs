@@ -195,9 +195,12 @@ test('setiap section punya slot foto latar sendiri yang berbeda dan bisa diungga
   const bgEnd = config.indexOf('\n  },', bgStart);
   assert.ok(bgStart > -1 && bgEnd > bgStart, 'config memuat backgrounds');
   const block = config.slice(bgStart, bgEnd);
-  const paths = [...block.matchAll(/assets\/img\/bg-[a-z]+\.svg/g)].map((m) => m[0]);
-  assert.equal(paths.length, 9);
-  assert.equal(new Set(paths).size, 9, 'semua foto latar default harus berbeda');
+  const entries = [...block.matchAll(/"([a-zA-Z]+)":\s*"([^"]*)"/g)];
+  assert.equal(entries.length, 9);
+  assert.deepEqual(entries.map((m) => m[1]).sort(), ['akad', 'closing', 'countdown', 'gift', 'hero', 'quote', 'resepsi', 'rsvp', 'saveDate']);
+  const editorForDefaults = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
+  const fallbackPaths = [...editorForDefaults.matchAll(/assets\/img\/bg-[a-z]+\.svg/g)].map((m) => m[0]);
+  assert.equal(new Set(fallbackPaths).size, 10, 'foto latar bawaan tiap section harus berbeda');
   for (const key of ['hero', 'saveDate', 'quote', 'akad', 'resepsi', 'countdown', 'rsvp', 'gift', 'closing']) {
     assert.match(block, new RegExp('"' + key + '":'));
   }
