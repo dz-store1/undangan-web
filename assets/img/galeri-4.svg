@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Placeholder foto galeri 4">
+  <rect width="800" height="800" fill="#e9dfd2"/>
+  <circle cx="400" cy="360" r="150" fill="none" stroke="#a98548" stroke-width="4"/>
+  <text x="400" y="395" text-anchor="middle" font-family="Georgia, serif" font-size="110" fill="#6b4f2e">4</text>
+  <text x="400" y="610" text-anchor="middle" font-family="Georgia, serif" font-size="32" letter-spacing="4" fill="#8a6d43">FOTO GALERI 4</text>
+</svg>

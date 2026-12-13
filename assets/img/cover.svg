@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Placeholder foto cover">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef0e6"/><stop offset="1" stop-color="#c9d2bd"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#g)"/>
+  <path d="M140 920 V420 a260 260 0 0 1 520 0 V920 Z" fill="none" stroke="#a98548" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M175 920 V435 a225 225 0 0 1 450 0 V920 Z" fill="none" stroke="#a98548" stroke-width="2" stroke-linejoin="round"/>
+  <text x="400" y="640" text-anchor="middle" font-family="Georgia, serif" font-size="150" fill="#5c4a2f">R&amp;S</text>
+  <line x1="310" y1="700" x2="385" y2="700" stroke="#a98548" stroke-width="2"/>
+  <line x1="415" y1="700" x2="490" y2="700" stroke="#a98548" stroke-width="2"/>
+  <circle cx="400" cy="700" r="6" fill="none" stroke="#a98548" stroke-width="2"/>
+</svg>

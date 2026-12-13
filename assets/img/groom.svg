@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Placeholder foto mempelai pria">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8ecdf"/><stop offset="1" stop-color="#b7c3a5"/></linearGradient></defs>
+  <rect width="800" height="1000" fill="url(#g)"/>
+  <path d="M150 930 V430 a250 250 0 0 1 500 0 V930 Z" fill="none" stroke="#a98548" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="400" cy="500" r="105" fill="none" stroke="#7d8b6f" stroke-width="4"/>
+  <text x="400" y="545" text-anchor="middle" font-family="Georgia, serif" font-size="120" fill="#5c4a2f">R</text>
+  <line x1="315" y1="690" x2="385" y2="690" stroke="#a98548" stroke-width="2"/>
+  <line x1="415" y1="690" x2="485" y2="690" stroke="#a98548" stroke-width="2"/>
+  <circle cx="400" cy="690" r="5" fill="none" stroke="#a98548" stroke-width="2"/>
+</svg>
