@@ -220,10 +220,18 @@ test('pratinjau memakai draf yang sama tanpa menggandakan penyimpanan foto', () 
   assert.match(handler, /removeItem\('undangan:config-override'\)/);
   assert.match(handler, /saveDraft\(cfg\)/);
   assert.equal(handler.includes("setItem('undangan:config-override'"), false);
-  assert.match(editorJs, /var max = 1000;/);
+  assert.match(editorJs, /attempt\(1000, 0\.82\)/);
   const main = readFileSync(new URL('../assets/js/main.js', import.meta.url), 'utf8');
   assert.match(main, /getItem\('undangan:editor-draft'\)/);
   assert.match(main, /\.config \|\|/);
+});
+
+test('foto unggahan dibatasi maksimal 200KB per foto agar semua slot muat di penyimpanan browser', () => {
+  const js = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
+  assert.match(js, /MAX_PHOTO_BYTES = 200 \* 1024/);
+  assert.match(js, /MAX_INPUT_BYTES = 15 \* 1024 \* 1024/);
+  assert.match(js, /jpegBytes\(dataUrl\) <= MAX_PHOTO_BYTES/);
+  assert.match(js, /attempt\(1000, 0\.82\)/);
 });
 
 test('sesi login editor tidak disimpan sehingga refresh meminta kata sandi lagi', () => {

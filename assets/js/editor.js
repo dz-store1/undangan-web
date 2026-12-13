@@ -19,6 +19,8 @@
   var photoData = {}; // key -> dataURL sesudah dikecilkan, kosong = pakai path config
   var DRAFT_KEY = 'undangan:editor-draft';
   var draftTimer = null;
+  var MAX_PHOTO_BYTES = 200 * 1024;
+  var MAX_INPUT_BYTES = 15 * 1024 * 1024;
 
   function byId(id) { return document.getElementById(id); }
   function val(id) { var el = byId(id); return el ? el.value.trim() : ''; }
@@ -129,6 +131,10 @@
 
   function handlePhoto(key, file) {
     if (!file) return;
+    if (file.size > MAX_INPUT_BYTES) {
+      setStatus('Foto terlalu besar (maksimal 15MB). Pilih foto yang lebih kecil.');
+      return;
+    }
     downscaleImage(file).then(function (dataUrl) {
       photoData[key] = dataUrl;
       updatePhotoPreview(key, '');
@@ -143,22 +149,36 @@
     });
   }
 
+  function jpegBytes(dataUrl) {
+    var comma = dataUrl.indexOf(',');
+    return Math.floor(((dataUrl.length - comma - 1) * 3) / 4);
+  }
+
   function downscaleImage(file) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file);
       var img = new Image();
       img.onload = function () {
-        var max = 1000;
-        var scale = Math.min(1, max / Math.max(img.width, img.height));
-        var canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        var ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        function attempt(maxDim, quality) {
+          var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          var dataUrl = canvas.toDataURL('image/jpeg', quality);
+          if (jpegBytes(dataUrl) <= MAX_PHOTO_BYTES || (quality <= 0.5 && maxDim <= 480)) {
+            resolve(dataUrl);
+          } else if (quality > 0.5) {
+            attempt(maxDim, Math.round((quality - 0.08) * 100) / 100);
+          } else {
+            attempt(Math.round(maxDim * 0.8), quality);
+          }
+        }
         URL.revokeObjectURL(url);
-        resolve(canvas.toDataURL('image/jpeg', 0.82));
+        attempt(1000, 0.82);
       };
       img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('gambar rusak')); };
       img.src = url;
