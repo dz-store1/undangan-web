@@ -3,6 +3,15 @@
 
   var CONFIG = window.CONFIG || {};
   var Logic = window.UndanganLogic;
+
+  // Pratinjau dari halaman Editor: gabungkan config hasil edit di browser ini
+  // (hanya bila URL memuat ?preview=1, disimpan di localStorage peramban ini).
+  try {
+    if (new URLSearchParams(window.location.search).get('preview') === '1') {
+      var overrideRaw = window.localStorage.getItem('undangan:config-override');
+      if (overrideRaw) CONFIG = Logic.mergeConfig(CONFIG, JSON.parse(overrideRaw));
+    }
+  } catch (e) { /* abaikan override yang rusak, pakai config.js apa adanya */ }
   var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 

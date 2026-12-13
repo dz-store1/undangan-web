@@ -1,0 +1,396 @@
+(function () {
+  'use strict';
+
+  /*
+   * Login statis editor.
+   * PASSWORD_HASH adalah SHA-256 dari kata sandi default "undangan123".
+   * Untuk mengganti kata sandi: hitung SHA-256 kata sandi baru, misalnya
+   * di konsol browser: await crypto.subtle.digest('SHA-256', new TextEncoder().encode('KATA_SANDI_BARU'))
+   * lalu salin hex-nya ke konstanta ini. Ingat: ini hanya pengunci halaman
+   * di browser, bukan keamanan server; kode situs bersifat publik.
+   */
+  var PASSWORD_HASH = '0ee5197979c3c153480e8d3e51fe2db79d2b495b227f3b5208fb8508cc9d94ab';
+  var SESSION_KEY = 'undangan-editor:unlocked';
+
+  var Logic = window.UndanganLogic;
+  var baseConfig = JSON.parse(JSON.stringify(window.CONFIG || {}));
+  var currentConfig = JSON.parse(JSON.stringify(baseConfig));
+  var photoData = {}; // key -> dataURL sesudah dikecilkan, kosong = pakai path config
+
+  function byId(id) { return document.getElementById(id); }
+  function val(id) { var el = byId(id); return el ? el.value.trim() : ''; }
+  function setVal(id, value) { var el = byId(id); if (el) el.value = value == null ? '' : value; }
+  function setStatus(msg) { var el = byId('editorStatus'); if (el) el.textContent = msg || ''; }
+  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+  function tzMinutes() { return parseInt(byId('f-tzOffset').value, 10) || 420; }
+
+  async function sha256Hex(text) {
+    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(function (b) {
+      return b.toString(16).padStart(2, '0');
+    }).join('');
+  }
+
+  function showEditor() {
+    byId('loginView').hidden = true;
+    byId('editorView').hidden = false;
+  }
+
+  function showLogin() {
+    byId('editorView').hidden = true;
+    byId('loginView').hidden = false;
+  }
+
+  /* ---------- Galeri: bangun 4 slot dari konfigurasi ---------- */
+  function buildGalleryFields(gallery) {
+    var wrap = byId('galleryFields');
+    wrap.innerHTML = '';
+    for (var i = 0; i < 4; i++) {
+      (function (idx) {
+        var item = (gallery && gallery[idx]) || { photo: '', caption: '' };
+        var box = document.createElement('div');
+        box.className = 'photo-row';
+        box.innerHTML =
+          '<img class="photo-thumb" id="preview-gallery' + idx + '" alt="Pratinjau galeri ' + (idx + 1) + '">' +
+          '<div class="field-grid">' +
+          '<label class="photo-picker" for="photo-gallery' + idx + '">' +
+          '<span class="photo-picker-title" id="pickertitle-gallery' + idx + '">Pilih foto galeri ' + (idx + 1) + '</span>' +
+          '<span class="photo-picker-name" id="filename-gallery' + idx + '">Foto bawaan template</span>' +
+          '</label>' +
+          '<input type="file" id="photo-gallery' + idx + '" accept="image/*" hidden>' +
+          '<label>Keterangan (opsional)<input type="text" id="gallery-caption' + idx + '"></label>' +
+          '</div>';
+        wrap.appendChild(box);
+        setVal('gallery-caption' + idx, item.caption || '');
+        updatePhotoPreview('gallery' + idx, item.photo || '');
+        byId('photo-gallery' + idx).addEventListener('change', function (ev) {
+          handlePhoto('gallery' + idx, ev.target.files[0]);
+        });
+      })(i);
+    }
+  }
+
+  function updatePhotoPreview(key, fallbackPath) {
+    var img = byId('preview-' + key);
+    var src = photoData[key] || fallbackPath || 'assets/img/cover.svg';
+    if (img) img.src = src;
+    var fileName = byId('filename-' + key);
+    if (fileName && !photoData[key]) fileName.textContent = 'Foto bawaan template';
+  }
+
+  function handlePhoto(key, file) {
+    if (!file) return;
+    downscaleImage(file).then(function (dataUrl) {
+      photoData[key] = dataUrl;
+      updatePhotoPreview(key, '');
+      var fileNameEl = byId('filename-' + key);
+      if (fileNameEl) fileNameEl.textContent = file.name;
+      var pickerTitle = byId('pickertitle-' + key);
+      if (pickerTitle) pickerTitle.textContent = 'Ganti foto';
+      setStatus('Foto dimuat dari berkas Anda. Klik Tampilkan Pratinjau atau Unduh config.js untuk menerapkannya.');
+    }).catch(function () {
+      setStatus('Gagal membaca berkas gambar. Coba berkas JPG/PNG lain.');
+    });
+  }
+
+  function downscaleImage(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var max = 1200;
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('gambar rusak')); };
+      img.src = url;
+    });
+  }
+
+  /* ---------- Isi formulir dari konfigurasi ---------- */
+  var BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+  function splitDateTime(iso, tz) {
+    var local = Logic.toLocalInputValue(iso, tz);
+    if (!local) return { date: '', time: '' };
+    var parts = local.split('T');
+    return { date: parts[0] || '', time: parts[1] || '' };
+  }
+
+  function setEventTimes(ev) {
+    if (!ev) return;
+    var tz = tzMinutes();
+    var start = splitDateTime(ev.startISO, tz);
+    var end = splitDateTime(ev.endISO, tz);
+    var startDateEl = byId('event-' + ev.key + '-startdate');
+    if (startDateEl) { startDateEl.dataset.iso = ev.startISO || ''; startDateEl.value = start.date; }
+    setVal('event-' + ev.key + '-starttime', start.time);
+    var endDateEl = byId('event-' + ev.key + '-enddate');
+    if (endDateEl) { endDateEl.dataset.iso = ev.endISO || ''; endDateEl.value = end.date; }
+    setVal('event-' + ev.key + '-endtime', end.time);
+  }
+
+  function updateEventSummary(key) {
+    var el = byId('event-' + key + '-summary');
+    if (!el) return;
+    var date = val('event-' + key + '-startdate');
+    var startTime = val('event-' + key + '-starttime');
+    var endTime = val('event-' + key + '-endtime');
+    if (!date || !startTime) { el.textContent = ''; return; }
+    var p = date.split('-');
+    var tzLabel = (byId('f-tzOffset').selectedOptions[0].textContent || '').split(' ')[0];
+    var month = BULAN_ID[parseInt(p[1], 10) - 1] || '';
+    // Bangun via DOM (bukan innerHTML): rentang waktu dibungkus span agar
+    // tidak putus di tanda pisah, tetapi kalimat tetap boleh membungkus baris.
+    el.textContent = '';
+    el.appendChild(document.createTextNode(
+      parseInt(p[2], 10) + ' ' + month + ' ' + p[0] + ', Pukul '
+    ));
+    var rangeSpan = document.createElement('span');
+    rangeSpan.className = 'time-range';
+    rangeSpan.textContent = startTime.replace(':', '.')
+      + (endTime ? '–' + endTime.replace(':', '.') : '') + ' ' + tzLabel;
+    el.appendChild(rangeSpan);
+  }
+
+  function populate(config) {
+    currentConfig = clone(config);
+    photoData = {};
+
+    setVal('f-coupleNickNames', config.coupleNickNames);
+    setVal('f-demoBadge', config.demoBadge);
+    setVal('f-brandFooter', config.brandFooter);
+    setVal('f-whatsappNumber', config.whatsappNumber);
+    setVal('f-musicUrl', config.musicUrl);
+
+    updatePhotoPreview('cover', config.coverPhoto || '');
+    var p = config.mempelaiPria || {};
+    updatePhotoPreview('groom', p.photo || '');
+    setVal('groom-nickName', p.nickName); setVal('groom-fullName', p.fullName);
+    setVal('groom-parentsLine', p.parentsLine); setVal('groom-fatherName', p.fatherName);
+    setVal('groom-motherName', p.motherName); setVal('groom-instagram', p.instagram);
+
+    var b = config.mempelaiWanita || {};
+    updatePhotoPreview('bride', b.photo || '');
+    setVal('bride-nickName', b.nickName); setVal('bride-fullName', b.fullName);
+    setVal('bride-parentsLine', b.parentsLine); setVal('bride-fatherName', b.fatherName);
+    setVal('bride-motherName', b.motherName); setVal('bride-instagram', b.instagram);
+
+    ['akad', 'resepsi'].forEach(function (key) {
+      var ev = (config.events || []).find(function (e) { return e.key === key; });
+      byId('event-' + key + '-enabled').checked = !!ev;
+      setVal('event-' + key + '-title', ev ? ev.title : (key === 'akad' ? 'Akad' : 'Resepsi'));
+      setVal('event-' + key + '-venue', ev && ev.venue);
+      setVal('event-' + key + '-address', ev && ev.address);
+      setVal('event-' + key + '-mapsUrl', ev && ev.mapsUrl);
+      setEventTimes(ev || { key: key, startISO: '', endISO: '' });
+      updateEventSummary(key);
+    });
+
+    buildGalleryFields(config.gallery || []);
+  }
+
+  function refreshEventTimesFromDataset() {
+    ['akad', 'resepsi'].forEach(function (key) {
+      var startDateEl = byId('event-' + key + '-startdate');
+      var endDateEl = byId('event-' + key + '-enddate');
+      if (startDateEl && startDateEl.dataset.iso) {
+        var s = splitDateTime(startDateEl.dataset.iso, tzMinutes());
+        startDateEl.value = s.date; setVal('event-' + key + '-starttime', s.time);
+      }
+      if (endDateEl && endDateEl.dataset.iso) {
+        var e = splitDateTime(endDateEl.dataset.iso, tzMinutes());
+        endDateEl.value = e.date; setVal('event-' + key + '-endtime', e.time);
+      }
+      updateEventSummary(key);
+    });
+  }
+
+  function eventIso(key, part) {
+    var date = val('event-' + key + '-' + part + 'date');
+    var time = val('event-' + key + '-' + part + 'time');
+    return (date && time) ? Logic.fromLocalInputValue(date + 'T' + time, tzMinutes()) : '';
+  }
+
+  /* ---------- Kumpulkan konfigurasi dari formulir ---------- */
+  function spouseFromForm(prefix, existing) {
+    var out = clone(existing || {});
+    out.nickName = val(prefix + '-nickName');
+    out.fullName = val(prefix + '-fullName');
+    out.parentsLine = val(prefix + '-parentsLine');
+    out.fatherName = val(prefix + '-fatherName');
+    out.motherName = val(prefix + '-motherName');
+    out.instagram = val(prefix + '-instagram');
+    return out;
+  }
+
+  function collectConfig() {
+    var cfg = clone(currentConfig);
+    cfg.coupleNickNames = val('f-coupleNickNames');
+    cfg.demoBadge = val('f-demoBadge');
+    cfg.brandFooter = val('f-brandFooter');
+    cfg.whatsappNumber = Logic.sanitizePhone(val('f-whatsappNumber'));
+    cfg.musicUrl = val('f-musicUrl');
+
+    if (photoData.cover) cfg.coverPhoto = photoData.cover;
+
+    cfg.mempelaiPria = spouseFromForm('groom', cfg.mempelaiPria);
+    if (photoData.groom) cfg.mempelaiPria.photo = photoData.groom;
+    cfg.mempelaiWanita = spouseFromForm('bride', cfg.mempelaiWanita);
+    if (photoData.bride) cfg.mempelaiWanita.photo = photoData.bride;
+
+    var tz = tzMinutes();
+    cfg.events = [];
+    ['akad', 'resepsi'].forEach(function (key) {
+      if (!byId('event-' + key + '-enabled').checked) return;
+      cfg.events.push({
+        key: key,
+        title: val('event-' + key + '-title'),
+        startISO: eventIso(key, 'start'),
+        endISO: eventIso(key, 'end'),
+        venue: val('event-' + key + '-venue'),
+        address: val('event-' + key + '-address'),
+        mapsUrl: val('event-' + key + '-mapsUrl'),
+      });
+    });
+
+    cfg.gallery = [];
+    for (var i = 0; i < 4; i++) {
+      var existing = (currentConfig.gallery && currentConfig.gallery[i]) || {};
+      cfg.gallery.push({
+        photo: photoData['gallery' + i] || existing.photo || '',
+        caption: val('gallery-caption' + i),
+      });
+    }
+    cfg.gallery = cfg.gallery.filter(function (g) { return g.photo; });
+    return cfg;
+  }
+
+  function collectValidConfig() {
+    var cfg = collectConfig();
+    var errors = Logic.validateConfigForExport(cfg);
+    if (errors.length) {
+      setStatus('Belum bisa disimpan: ' + errors.join(' '));
+      return null;
+    }
+    return cfg;
+  }
+
+  function download(filename, text, mime) {
+    var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  /* ---------- Pasang semua handler ---------- */
+  function initEditor() {
+    ['cover', 'groom', 'bride'].forEach(function (key) {
+      byId('photo-' + key).addEventListener('change', function (ev) {
+        handlePhoto(key, ev.target.files[0]);
+      });
+    });
+    byId('f-tzOffset').addEventListener('change', refreshEventTimesFromDataset);
+    ['akad', 'resepsi'].forEach(function (key) {
+      ['startdate', 'starttime', 'enddate', 'endtime'].forEach(function (part) {
+        byId('event-' + key + '-' + part).addEventListener('input', function () { updateEventSummary(key); });
+      });
+    });
+
+    byId('btnPreview').addEventListener('click', function () {
+      var cfg = collectValidConfig();
+      if (!cfg) return;
+      try {
+        window.localStorage.setItem('undangan:config-override', JSON.stringify(cfg));
+      } catch (e) {
+        setStatus('Pratinjau gagal disimpan di peramban (penyimpanan penuh?).');
+        return;
+      }
+      var guest = val('previewGuest') || 'Tamu Contoh';
+      byId('previewFrame').src = 'index.html?preview=1&to=' + encodeURIComponent(guest) + '&t=' + Date.now();
+      byId('previewSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setStatus('Pratinjau diperbarui di bawah. Belum terbit: unduh config.js lalu ganti berkas di repo untuk menerbitkan.');
+    });
+
+    byId('btnDownloadConfig').addEventListener('click', function () {
+      var cfg = collectValidConfig();
+      if (!cfg) return;
+      download('config.js', Logic.serializeConfig(cfg));
+      setStatus('config.js terunduh. Ganti berkas assets/js/config.js di repo Anda dengan berkas ini, commit, lalu push.');
+    });
+
+    byId('btnDownloadJson').addEventListener('click', function () {
+      var cfg = collectValidConfig();
+      if (!cfg) return;
+      download('undangan-config.json', JSON.stringify(cfg, null, 2), 'application/json');
+      setStatus('Cadangan JSON terunduh. Impor berkas ini nanti untuk melanjutkan mengedit.');
+    });
+
+    byId('importJson').addEventListener('change', function (ev) {
+      var file = ev.target.files[0];
+      if (!file) return;
+      file.text().then(function (text) {
+        var imported = JSON.parse(text);
+        populate(Logic.mergeConfig(baseConfig, imported));
+        setStatus('JSON terimpor. Periksa formulir, lalu klik Tampilkan Pratinjau.');
+      }).catch(function () {
+        setStatus('Berkas JSON tidak valid.');
+      });
+      ev.target.value = '';
+    });
+
+    byId('btnReset').addEventListener('click', function () {
+      populate(baseConfig);
+      setStatus('Formulir dimuat ulang dari config.js situs ini.');
+    });
+
+    byId('btnLogout').addEventListener('click', function () {
+      if (!window.confirm('Keluar dari editor? Perubahan yang belum diunduh sebagai config.js akan hilang dari formulir ini.')) return;
+      window.sessionStorage.removeItem(SESSION_KEY);
+      byId('loginPassword').value = '';
+      showLogin();
+    });
+
+    byId('editorForm').addEventListener('submit', function (ev) { ev.preventDefault(); });
+
+    populate(baseConfig);
+  }
+
+  byId('loginForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var password = byId('loginPassword').value;
+    sha256Hex(password).then(function (hex) {
+      if (hex === PASSWORD_HASH) {
+        window.sessionStorage.setItem(SESSION_KEY, hex);
+        byId('loginNote').textContent = '';
+        showEditor();
+        if (!byId('editorView').dataset.ready) {
+          byId('editorView').dataset.ready = '1';
+          initEditor();
+        }
+      } else {
+        byId('loginNote').textContent = 'Kata sandi salah.';
+      }
+    });
+  });
+
+  if (window.sessionStorage.getItem(SESSION_KEY) === PASSWORD_HASH) {
+    showEditor();
+    byId('editorView').dataset.ready = '1';
+    initEditor();
+  } else {
+    showLogin();
+  }
+})();

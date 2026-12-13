@@ -51,6 +51,57 @@ test('teks RSVP WhatsApp memuat nama, kehadiran, dan ucapan', () => {
   assert.match(text, /Raka & Sinta/);
 });
 
+test('mergeConfig menimpa field override tanpa mengubah konfigurasi asal', () => {
+  const base = { coupleNickNames: 'Raka & Sinta', mempelaiPria: { nickName: 'Raka', photo: 'a.svg' } };
+  const merged = logic.mergeConfig(base, { mempelaiPria: { nickName: 'Raka Baru' } });
+  assert.equal(merged.mempelaiPria.nickName, 'Raka Baru');
+  assert.equal(merged.mempelaiPria.photo, 'a.svg');
+  assert.equal(base.mempelaiPria.nickName, 'Raka');
+});
+
+test('serializeConfig menghasilkan berkas config.js yang valid', () => {
+  const text = logic.serializeConfig({ coupleNickNames: 'Raka & Sinta' });
+  assert.match(text, /window\.CONFIG = \{/);
+  assert.match(text, /Raka & Sinta/);
+});
+
+test('validasi ekspor menolak nama pasangan kosong dan acara kosong', () => {
+  const errors = logic.validateConfigForExport({ coupleNickNames: '', events: [] });
+  assert.ok(errors.some((e) => e.includes('Nama pasangan')));
+  assert.ok(errors.some((e) => e.includes('acara')));
+});
+
+test('validasi ekspor menerima konfigurasi lengkap', () => {
+  const errors = logic.validateConfigForExport({
+    coupleNickNames: 'Raka & Sinta',
+    events: [{ key: 'akad', startISO: '2026-12-28T07:00:00+07:00' }],
+    whatsappNumber: '6281234567890',
+  });
+  assert.deepEqual(errors, []);
+});
+
+test('sanitizePhone hanya menyisakan digit', () => {
+  assert.equal(logic.sanitizePhone('+62 812-3456-7890'), '6281234567890');
+});
+
+test('konversi input datetime lokal ke ISO dengan offset WIB', () => {
+  assert.equal(
+    logic.fromLocalInputValue('2026-12-28T07:00', 420),
+    '2026-12-28T07:00:00+07:00',
+  );
+  assert.equal(
+    logic.toLocalInputValue('2026-12-28T07:00:00+07:00', 420),
+    '2026-12-28T07:00',
+  );
+});
+
+test('halaman editor tersedia', () => {
+  assert.ok(existsSync(new URL('../editor.html', import.meta.url)));
+  const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
+  assert.match(html, /id="loginForm"/);
+  assert.match(html, /id="editorForm"/);
+});
+
 test('halaman utama dan konfigurasi template tersedia', () => {
   assert.ok(existsSync(new URL('../index.html', import.meta.url)));
   assert.ok(existsSync(new URL('../assets/js/config.js', import.meta.url)));

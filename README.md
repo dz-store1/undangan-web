@@ -57,6 +57,38 @@ python -m http.server 8000
 
 lalu buka `http://localhost:8000/?to=Tamu%20Contoh`.
 
+## Editor statis (`editor.html`)
+
+Halaman `editor.html` adalah web editor manual tanpa server:
+
+1. Buka `editor.html` dari situs yang terbit (ada tautan “Editor undangan”
+   di footer halaman undangan), lalu masuk dengan kata sandi editor.
+   **Kata sandi bawaan: `undangan123`** — segera ganti (lihat bawah).
+2. Ubah teks, tanggal/jam acara, nomor WhatsApp, dan foto (cover,
+   kedua mempelai, galeri) dari formulir.
+3. Klik **Tampilkan Pratinjau** untuk melihat hasilnya di panel bawah.
+4. Klik **Unduh config.js**, ganti berkas `assets/js/config.js` di repo
+   dengan berkas unduhan itu, lalu commit dan push. GitHub Pages akan
+   menerbitkan ulang undangannya.
+5. **Unduh JSON** menyimpan cadangan konfigurasi; **Impor JSON**
+   memuatnya kembali kapan saja.
+6. Tampilan pemilih tanggal mengikuti locale browser/perangkat;
+   selalu periksa ringkasan berbahasa Indonesia di bawah field
+   tanggal (“28 Desember 2026, Pukul 07.00–09.00 WIB”) sebagai
+   konfirmasi hasil akhir tanggal dan jam yang tersimpan.
+
+### Mengganti kata sandi editor
+
+Login ini **statis** (diperiksa di peramban, bukan server) — hanya
+pengunci halaman, bukan keamanan sungguhan, karena seluruh kode situs
+bersifat publik. Jangan dipakai untuk data rahasia.
+
+Kata sandi disimpan sebagai hash SHA-256 di `assets/js/editor.js`
+(`PASSWORD_HASH`). Untuk mengganti: hitung SHA-256 kata sandi baru
+(misalnya di konsol browser:
+`await crypto.subtle.digest('SHA-256', new TextEncoder().encode('KATA_SANDI_BARU'))`
+lalu ubah hasilnya ke hex), salin hex-nya ke konstanta itu, commit, push.
+
 ## Tes otomatis
 
 ```powershell
