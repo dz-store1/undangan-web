@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Editor statis undangan pernikahan: ubah teks, tanggal, dan foto, lalu unduh config.js untuk diterbitkan.">
+  <meta name="description" content="Editor statis undangan pernikahan: ubah teks, tanggal, dan foto, lalu klik Terbitkan untuk menerbitkan ke GitHub.">
   <title>Editor Undangan</title>
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
   <main class="editor-page">
     <header class="editor-head">
       <h1>Editor Undangan</h1>
-      <p>Ubah teks, tanggal, dan foto, lalu unduh config.js untuk diterbitkan.</p>
+      <p>Ubah teks, tanggal, dan foto, lalu klik Terbitkan untuk menerbitkan ke GitHub.</p>
     </header>
 
     <!-- Gerbang login statis (bukan keamanan server; lihat README) -->
@@ -169,13 +169,15 @@
       <details class="editor-fieldset">
         <summary class="kelola-summary">Kelola data</summary>
         <div class="field-grid">
-          <p class="login-note" style="margin:0">Unduh cadangan JSON sebelum menerbitkan, atau impor cadangan untuk melanjutkan mengedit.</p>
+          <p class="login-note" style="margin:0">Klik Terbitkan di bawah untuk langsung mengunggah ke GitHub. Unduhan config.js di sini hanya cadangan manual.</p>
           <div class="kelola-buttons">
             <button class="btn btn-quiet" type="button" id="btnDownloadJson">Unduh JSON</button>
             <label class="btn btn-quiet" for="importJson">Impor JSON</label>
             <input type="file" id="importJson" accept="application/json" hidden>
+            <button class="btn btn-quiet" type="button" id="btnDownloadManual">Unduh config.js</button>
             <button class="btn btn-quiet" type="button" id="btnReset">Muat Ulang dari config.js</button>
           </div>
+          <button type="button" id="btnClearToken" class="btn-text-danger">Hapus token GitHub</button>
           <button type="button" id="btnLogout" class="btn-text-danger">Keluar dari editor</button>
         </div>
       </details>
@@ -192,7 +194,7 @@
 
       <div class="editor-bottombar">
         <button class="btn btn-quiet" type="button" id="btnPreview">Pratinjau</button>
-        <button class="btn" type="button" id="btnDownloadConfig">Unduh & Terbitkan</button>
+        <button class="btn" type="button" id="btnPublish">Terbitkan</button>
       </div>
     </section>
   </main>

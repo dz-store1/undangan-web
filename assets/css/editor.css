@@ -47,7 +47,7 @@
 .field-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 640px) { .field-grid.two { grid-template-columns: minmax(0, 1fr); } }
 
-.editor-fieldset label { display: grid; gap: 8px; font-size: 15px; font-weight: 600; color: var(--color-sage-dark); }
+.editor-fieldset label { display: grid; gap: 8px; font-size: 15px; font-weight: 600; color: var(--color-sage-dark); text-align: left; }
 .editor-fieldset input[type="text"], .editor-fieldset input[type="url"], .editor-fieldset select, .editor-fieldset input[type="date"], .editor-fieldset input[type="time"], .editor-fieldset textarea {
   font-family: var(--font-body);
   font-size: 16px;
@@ -128,6 +128,7 @@
   box-sizing: border-box;
 }
 .editor-bottombar .btn { min-width: 0; min-height: 52px; font-size: 15px; white-space: normal; text-align: center; padding-left: 12px; padding-right: 12px; }
+.editor-bottombar .btn:disabled { background: var(--color-sage-soft); color: var(--color-muted); cursor: wait; }
 .editor-page .btn:active { transform: scale(0.98); }
 .kelola-summary {
   font-family: var(--font-display);
@@ -139,7 +140,7 @@
 }
 .kelola-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .kelola-buttons .btn { min-height: 48px; white-space: nowrap; font-weight: 600; }
-.kelola-buttons #btnReset { grid-column: 1 / -1; white-space: normal; }
+.kelola-buttons #btnReset, .kelola-buttons #btnDownloadManual { grid-column: 1 / -1; white-space: normal; }
 .kelola-summary { display: flex; align-items: center; min-height: 52px; }
 .kelola-summary::before { content: "▸ "; color: var(--color-gold); }
 details[open] .kelola-summary::before { content: "▾ "; }

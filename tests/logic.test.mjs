@@ -112,6 +112,30 @@ test('tombol Buka Undangan berada di atas foto cover', () => {
   assert.match(css, /\.cover-photo\s*\{[^}]*aspect-ratio:\s*4 \/ 3/);
 });
 
+test('tombol bottom bar editor adalah Terbitkan dan tidak ada tombol unduh di bottom bar', () => {
+  const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
+  assert.match(html, /<button class="btn" type="button" id="btnPublish">Terbitkan<\/button>/);
+  assert.equal(html.includes('id="btnDownloadConfig"'), false);
+  const js = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
+  assert.match(js, /byId\('btnPublish'\)\.addEventListener\('click'/);
+  assert.equal(js.includes('btnDownloadConfig'), false);
+});
+
+test('klik Terbitkan hanya deploy tanpa unduh, unduh manual tetap di Kelola data untuk cadangan', () => {
+  const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
+  assert.match(html, /id="btnDownloadManual"[^>]*>Unduh config\.js</);
+  assert.match(html, /id="btnClearToken"[^>]*>Hapus token GitHub</);
+  const js = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
+  const start = js.indexOf("byId('btnPublish')");
+  const end = js.indexOf("\n    byId('btn", start + 10);
+  const handler = js.slice(start, end);
+  assert.match(handler, /deployToGitHub\(cfg\)/);
+  assert.equal(handler.includes('download('), false);
+  assert.equal(handler.includes('confirm('), false);
+  assert.match(js, /byId\('btnDownloadManual'\)[\s\S]{0,300}download\('config\.js'/);
+  assert.match(js, /localStorage\.removeItem\('gh-token'\)/);
+});
+
 test('sesi login editor tidak disimpan sehingga refresh meminta kata sandi lagi', () => {
   const js = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
   assert.equal(js.includes('sessionStorage'), false);

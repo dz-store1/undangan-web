@@ -88,7 +88,7 @@
       if (fileNameEl) fileNameEl.textContent = file.name;
       var pickerTitle = byId('pickertitle-' + key);
       if (pickerTitle) pickerTitle.textContent = 'Ganti foto';
-      setStatus('Foto dimuat dari berkas Anda. Klik Tampilkan Pratinjau atau Unduh config.js untuk menerapkannya.');
+      setStatus('Foto dimuat dari berkas Anda. Klik Pratinjau untuk melihat, atau Terbitkan untuk mengunggah ke GitHub.');
     }).catch(function () {
       setStatus('Gagal membaca berkas gambar. Coba berkas JPG/PNG lain.');
     });
@@ -297,71 +297,67 @@
   }
 
   // ============================================================
-  // FITUR: Unduh config.js + TERBITKAN otomatis ke GitHub Pages
+  // FITUR: Terbitkan konfigurasi langsung ke GitHub Pages
   // ============================================================
 
-  // Minta token GitHub user (disimpan di localStorage, tidak pernah ke server)
+  // Minta token GitHub user (disimpan di penyimpanan browser ini saja,
+  // hanya dikirim ke api.github.com; hapus lewat Kelola data bila perlu)
   function promptGitHubToken() {
     var stored = localStorage.getItem('gh-token');
-    if (stored) return Promise.resolve(stored);
+    if (stored && stored.trim()) return Promise.resolve(stored.trim());
     return new Promise(function (resolve) {
-      var token = prompt('Masukkan Personal Access Token GitHub Anda (scope: repo):');
+      var token = prompt('Masukkan Personal Access Token GitHub Anda (scope: repo).\nBuat di: https://github.com/settings/tokens/new');
+      token = token ? token.trim() : '';
       if (!token) return resolve(null);
       localStorage.setItem('gh-token', token);
       resolve(token);
     });
   }
 
-  // Update berkas di repo dan buat commit via GitHub REST API
+  // Terbitkan: update assets/js/config.js di repo lalu commit via GitHub REST API.
+  // GitHub Pages menerbitkan ulang situs dari commit itu (±1 menit).
   async function deployToGitHub(cfg) {
     var token = await promptGitHubToken();
     if (!token) {
-      setStatus('Dibatalkan: token GitHub tidak dimasukkan.');
+      setStatus('Terbit dibatalkan: token GitHub tidak dimasukkan.');
       return false;
     }
-    setStatus('Sedang mengirim config ke GitHub...');
-
+    setStatus('Sedang menerbitkan ke GitHub...');
     var encoded = btoa(unescape(encodeURIComponent(Logic.serializeConfig(cfg))));
-    var apiBase = 'https://api.github.com';
-    var repo = 'dz-store1/undangan-web'; // gantikan jika repo user berbeda
+    var repo = 'dz-store1/undangan-web';
     var path = 'assets/js/config.js';
-    var commitMsg = 'feat: update config dari editor statis';
-
-    // 1. Dapatkan SHA saat ini dari berkas
-    var getShaResponse = await fetch(`${apiBase}/repos/${repo}/contents/${path}`, {
-      headers: { 'Authorization': 'token ' + token }
-    });
-    if (getShaResponse.status !== 200) {
-      setStatus('Gagal ambil info repo: pastikan token punya scope `repo` dan repo benar.');
+    try {
+      var getShaResponse = await fetch('https://api.github.com/repos/' + repo + '/contents/' + path, {
+        headers: { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json' }
+      });
+      if (getShaResponse.status !== 200) {
+        setStatus('Gagal menerbitkan: token tidak valid atau tidak punya izin repo ini. Hapus token lama di Kelola data, lalu coba lagi.');
+        return false;
+      }
+      var sha = (await getShaResponse.json()).sha;
+      var putResponse = await fetch('https://api.github.com/repos/' + repo + '/contents/' + path, {
+        method: 'PUT',
+        headers: {
+          'Authorization': 'token ' + token,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/vnd.github+json'
+        },
+        body: JSON.stringify({
+          message: 'feat: update config dari editor statis',
+          content: encoded,
+          sha: sha,
+          branch: 'main'
+        })
+      });
+      if (!putResponse.ok) {
+        setStatus('Gagal menerbitkan ke GitHub (HTTP ' + putResponse.status + '). Coba klik Terbitkan lagi.');
+        return false;
+      }
+    } catch (e) {
+      setStatus('Gagal menerbitkan ke GitHub: periksa koneksi internet Anda, lalu coba Terbitkan lagi.');
       return false;
     }
-    var data = await getShaResponse.json();
-    var sha = data.sha;
-
-    // 2. Update berkas via PUT
-    var putResponse = await fetch(`${apiBase}/repos/${repo}/contents/${path}`, {
-      method: 'PUT',
-      headers: {
-        'Authorization': 'token ' + token,
-        'Content-Type': 'application/vnd.github.v3+json'
-      },
-      body: JSON.stringify({
-        message: commitMsg,
-        content: encoded,
-        sha: sha,
-        branch: 'main'
-      })
-    });
-
-    if (!putResponse.ok) {
-      var err = await putResponse.text();
-      setStatus('Gagal publish ke GitHub: ' + putResponse.status + ' ' + err);
-      return false;
-    }
-
-    // 3. Trigger Pages rebuild dengan memicu commit baru (sudah otomatis via PUT di atas)
-    setStatus('Berhasil! config.js terupdate di repo. Situs live update dalam ±1 menit.');
-    // Opsional: bisa tambahkan tombol "Buka halaman live" di sini
+    setStatus('Berhasil diterbitkan! Situs live update dalam ±1 menit.');
     return true;
   }
 
@@ -391,23 +387,28 @@
       var guest = val('previewGuest') || 'Tamu Contoh';
       byId('previewFrame').src = 'index.html?preview=1&to=' + encodeURIComponent(guest) + '&t=' + Date.now();
       byId('previewSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setStatus('Pratinjau diperbarui di bawah. Belum terbit: unduh config.js lalu ganti berkas di repo untuk menerbitkan.');
+      setStatus('Pratinjau diperbarui di bawah. Belum terbit: klik Terbitkan di bawah untuk langsung mengunggah ke GitHub.');
     });
 
-    byId('btnDownloadConfig').addEventListener('click', function () {
+    byId('btnPublish').addEventListener('click', function () {
       var cfg = collectValidConfig();
       if (!cfg) return;
-      // Tanya user: mau langsung terbitkan otomatis atau hanya unduh?
-      var choice = confirm('Pilih mode:\n1. "OK" = Unduh & Terbitkan otomatis ke GitHub (situs live update ±1 menit).\n2. "Batal" = Hanya unduh config.js untuk diedit manual (commit/push sendiri).');
-      if (!choice) {
-        // User klik "Batal" → hanya unduh manual, tidak deploy
-        download('config.js', Logic.serializeConfig(cfg));
-        setStatus('Hanya diunduh manually. Ganti berkas di repo sendiri untuk menerbitkan.');
-        return;
-      }
-      // User klik "OK" → unduh + deploy otomatis
+      var btn = byId('btnPublish');
+      btn.disabled = true;
+      deployToGitHub(cfg).then(function () { btn.disabled = false; }, function () { btn.disabled = false; });
+    });
+
+    byId('btnDownloadManual').addEventListener('click', function () {
+      var cfg = collectValidConfig();
+      if (!cfg) return;
       download('config.js', Logic.serializeConfig(cfg));
-      deployToGitHub(cfg);
+      setStatus('config.js terunduh manual. Ganti berkas assets/js/config.js di repo, commit, lalu push untuk menerbitkan.');
+    });
+
+    byId('btnClearToken').addEventListener('click', function () {
+      if (!window.confirm('Hapus token GitHub yang tersimpan di browser ini?')) return;
+      window.localStorage.removeItem('gh-token');
+      setStatus('Token GitHub dihapus dari browser ini. Lain kali klik Terbitkan, Anda akan diminta memasukkan token lagi.');
     });
 
     byId('btnDownloadJson').addEventListener('click', function () {
@@ -423,7 +424,7 @@
       file.text().then(function (text) {
         var imported = JSON.parse(text);
         populate(Logic.mergeConfig(baseConfig, imported));
-        setStatus('JSON terimpor. Periksa formulir, lalu klik Tampilkan Pratinjau.');
+        setStatus('JSON terimpor. Periksa formulir, lalu klik Pratinjau atau Terbitkan.');
       }).catch(function () {
         setStatus('Berkas JSON tidak valid.');
       });
@@ -436,7 +437,7 @@
     });
 
     byId('btnLogout').addEventListener('click', function () {
-      if (!window.confirm('Keluar dari editor? Perubahan yang belum diunduh sebagai config.js akan hilang dari formulir ini.')) return;
+      if (!window.confirm('Keluar dari editor? Perubahan yang belum diterbitkan akan hilang dari formulir ini.')) return;
       byId('loginPassword').value = '';
       showLogin();
     });

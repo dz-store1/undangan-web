@@ -69,12 +69,18 @@ Halaman `editor.html` adalah web editor manual tanpa server:
    **Kata sandi bawaan: `undangan123`** — segera ganti (lihat bawah).
 2. Ubah teks, tanggal/jam acara, nomor WhatsApp, dan foto (cover,
    kedua mempelai, galeri) dari formulir.
-3. Klik **Tampilkan Pratinjau** untuk melihat hasilnya di panel bawah.
-4. Klik **Unduh config.js**, ganti berkas `assets/js/config.js` di repo
-   dengan berkas unduhan itu, lalu commit dan push. GitHub Pages akan
-   menerbitkan ulang undangannya.
-5. **Unduh JSON** menyimpan cadangan konfigurasi; **Impor JSON**
-   memuatnya kembali kapan saja.
+3. Klik **Pratinjau** untuk melihat hasilnya di panel bawah.
+4. Klik **Terbitkan** di bottom bar: konfigurasi langsung diunggah ke
+   repo GitHub (`assets/js/config.js`) tanpa perlu mengunduh berkas.
+   Pertama kali, editor meminta Personal Access Token GitHub
+   (scope `repo`; buat di https://github.com/settings/tokens/new).
+   Token hanya disimpan di browser ini dan hanya dikirim ke
+   `api.github.com`. Situs live terbit ulang dalam ±1 menit.
+   Jika token salah atau kedaluwarsa, klik **Hapus token GitHub** di
+   *Kelola data*, lalu klik **Terbitkan** lagi.
+5. Cadangan manual tetap tersedia di *Kelola data*: **Unduh config.js**
+   (ganti berkas di repo, commit, push sendiri), **Unduh JSON**, dan
+   **Impor JSON** untuk melanjutkan mengedit kapan saja.
 6. Tampilan pemilih tanggal mengikuti locale browser/perangkat;
    selalu periksa ringkasan berbahasa Indonesia di bawah field
    tanggal (“28 Desember 2026, Pukul 07.00–09.00 WIB”) sebagai
