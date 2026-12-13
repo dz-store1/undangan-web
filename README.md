@@ -117,10 +117,11 @@ dikosongkan bersifat transparan, sehingga section tersebut tembus ke
 background halaman di belakangnya. Tiap foto juga memiliki pengatur
 *Opasitas* 0–100% di editor (cover, mempelai, semua latar section,
 dan gambar background halaman): **100% = foto utuh, 0% = transparan**.
-Pada 0% foto section benar-benar tembus ke background undangan di
-belakangnya, dengan lapisan shade hitam tipis minimum 5% yang tersisa
-pada tiap foto section, sedangkan gambar background halaman pada
-mode *Gambar* memudar ke hitam.
+Setiap foto section dan cover duduk di atas base hitam
+`rgb(0 0 0 / 40%)` (mengikuti pola referensi), sehingga pada 0% yang
+terlihat adalah base hitam tipis itu di atas background undangan,
+ditambah shade minimum 5%. Gambar background halaman pada mode
+*Gambar* memudar ke hitam.
 Tombol **Hapus foto** pada tiap slot
 mengosongkan foto tersebut sehingga latar sesinya transparan. Foto yang diunggah lewat editor
 otomatis dikecilkan hingga **maksimal 200KB per foto** (dimensi

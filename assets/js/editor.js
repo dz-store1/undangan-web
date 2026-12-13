@@ -22,7 +22,6 @@
   var draftTimer = null;
   var MAX_PHOTO_BYTES = 200 * 1024;
   var MAX_INPUT_BYTES = 15 * 1024 * 1024;
-  var TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAAAAA==';
 
   function byId(id) { return document.getElementById(id); }
   function val(id) { var el = byId(id); return el ? el.value.trim() : ''; }
@@ -177,10 +176,21 @@
 
   function updatePhotoPreview(key, fallbackPath) {
     var img = byId('preview-' + key);
-    var src = photoData[key] || fallbackPath || TRANSPARENT_PIXEL;
-    if (img) img.src = src;
+    if (img) {
+      if (photoData[key] || fallbackPath) {
+        img.hidden = false;
+        img.src = photoData[key] || fallbackPath;
+      } else {
+        img.removeAttribute('src');
+        img.alt = '';
+        img.hidden = true;
+      }
+    }
+    var hasPhoto = !!(photoData[key] || fallbackPath);
     var clearBtn = byId('btn-clear-' + key);
-    if (clearBtn) clearBtn.disabled = !(photoData[key] || fallbackPath);
+    if (clearBtn) { clearBtn.hidden = !hasPhoto; clearBtn.disabled = !hasPhoto; }
+    var opacityInput = byId('opacity-' + key);
+    if (opacityInput) opacityInput.disabled = !hasPhoto;
     var fileName = byId('filename-' + key);
     if (fileName && !photoData[key]) {
       var pickerTitle = byId('pickertitle-' + key);

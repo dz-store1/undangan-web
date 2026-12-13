@@ -251,6 +251,8 @@ test('tombol hapus foto tiap sesi mengosongkan foto agar transparan', () => {
   assert.match(editorJs, /if \(deletedPhotos\.bride\) cfg\.mempelaiWanita\.photo = '';/);
   assert.match(editorJs, /cfg\.backgrounds\[slot\.field\] = deletedPhotos\[slot\.key\] \? ''/);
   assert.match(editorJs, /btn-clear-/);
+  assert.match(editorJs, /removeAttribute\('src'\)/);
+  assert.equal(editorJs.includes('TRANSPARENT_PIXEL'), false, 'slot kosong tidak boleh memuat gambar piksel transparan');
   const buildStart = editorJs.indexOf('function buildBgFields');
   const buildEnd = editorJs.indexOf('function updatePhotoPreview', buildStart);
   assert.ok(buildStart > -1 && buildEnd > buildStart, 'buildBgFields ditemukan');
@@ -276,7 +278,10 @@ test('tombol hapus foto tiap sesi mengosongkan foto agar transparan', () => {
 test('transparansi foto tembus ke background undangan, bukan warna tetap', () => {
   const css = readFileSync(new URL('../assets/css/style.css', import.meta.url), 'utf8');
   assert.match(css, /\.slide\s*\{[^}]*background:\s*transparent/);
-  assert.match(css, /\.cover\s*\{[^}]*background:\s*transparent/);
+  assert.match(css, /--section-base-black:\s*rgb\(0 0 0 \/ 40%\)/);
+  assert.match(css, /\.slide-photo\s*\{[^}]*background-color:\s*var\(--section-base-black\)/);
+  assert.match(css, /\.cover\s*\{[^}]*background:\s*var\(--section-base-black\)/);
+  assert.match(css, /\.cover-top\s*\{[^}]*margin-top:\s*20vh/);
   assert.equal(/\.slide\s*\{[^}]*--color-sage-dark[^}]*\}/.test(css.split('\n').slice(164, 174).join('\n')), false);
   const main = readFileSync(new URL('../assets/js/main.js', import.meta.url), 'utf8');
   assert.match(main, /shade\.style\.opacity/);
