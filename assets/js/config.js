@@ -62,6 +62,17 @@ window.CONFIG = {
       "caption": ""
     }
   ],
+  "backgrounds": {
+    "hero": "assets/img/bg-pembuka.svg",
+    "saveDate": "assets/img/bg-savedate.svg",
+    "quote": "assets/img/bg-kutipan.svg",
+    "akad": "assets/img/bg-akad.svg",
+    "resepsi": "assets/img/bg-resepsi.svg",
+    "countdown": "assets/img/bg-countdown.svg",
+    "rsvp": "assets/img/bg-rsvp.svg",
+    "gift": "assets/img/bg-amplop.svg",
+    "closing": "assets/img/bg-penutup.svg"
+  },
   "whatsappNumber": "6281234567890",
   "gifts": [],
   "musicUrl": ""

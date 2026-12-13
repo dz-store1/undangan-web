@@ -109,6 +109,7 @@ body { background: var(--color-sage-soft); }
 }
 
 .photo-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.photo-row > .field-grid { flex: 1; min-width: 0; }
 .photo-thumb { width: 76px; height: 92px; object-fit: cover; border-radius: 38px 38px 10px 10px; border: 1px solid var(--color-line); background: var(--color-sage-soft); flex: none; }
 .photo-path { color: var(--color-muted); font-size: 13px; overflow-wrap: anywhere; }
 

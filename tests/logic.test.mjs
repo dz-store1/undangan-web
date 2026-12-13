@@ -189,6 +189,29 @@ test('hasil Terbitkan terlihat dari tombol dan memakai Git Data API untuk berkas
   assert.equal(js.includes("'/contents/'"), false);
 });
 
+test('setiap section punya slot foto latar sendiri yang berbeda dan bisa diunggah', () => {
+  const config = readFileSync(new URL('../assets/js/config.js', import.meta.url), 'utf8');
+  const bgStart = config.indexOf('"backgrounds": {');
+  const bgEnd = config.indexOf('\n  },', bgStart);
+  assert.ok(bgStart > -1 && bgEnd > bgStart, 'config memuat backgrounds');
+  const block = config.slice(bgStart, bgEnd);
+  const paths = [...block.matchAll(/assets\/img\/bg-[a-z]+\.svg/g)].map((m) => m[0]);
+  assert.equal(paths.length, 9);
+  assert.equal(new Set(paths).size, 9, 'semua foto latar default harus berbeda');
+  for (const key of ['hero', 'saveDate', 'quote', 'akad', 'resepsi', 'countdown', 'rsvp', 'gift', 'closing']) {
+    assert.match(block, new RegExp('"' + key + '":'));
+  }
+  const main = readFileSync(new URL('../assets/js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /CONFIG\.backgrounds/);
+  assert.equal(main.includes("setImg('quoteBg', galleryPhotos"), false);
+  assert.equal(main.includes("setImg('rsvpBg', galleryPhotos"), false);
+  const editorJs = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
+  assert.match(editorJs, /bg-slots|BG_SLOTS/);
+  assert.match(editorJs, /photoData\[slot\.key\]/);
+  const editorHtml = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
+  assert.match(editorHtml, /id="bgFields"/);
+});
+
 test('sesi login editor tidak disimpan sehingga refresh meminta kata sandi lagi', () => {
   const js = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
   assert.equal(js.includes('sessionStorage'), false);

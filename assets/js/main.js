@@ -224,16 +224,16 @@
     renderMap();
     renderGifts();
 
-    var galleryPhotos = (CONFIG.gallery || []).map(function (g) { return g && g.photo; }).filter(Boolean);
-    setImg('heroBg', CONFIG.coverPhoto);
-    setImg('saveBg', CONFIG.coverPhoto);
-    setImg('quoteBg', galleryPhotos[0] || CONFIG.coverPhoto);
-    setImg('akadBg', galleryPhotos[1] || CONFIG.coverPhoto);
-    setImg('resepsiBg', galleryPhotos[2] || CONFIG.coverPhoto);
-    setImg('countBg', galleryPhotos[3] || CONFIG.coverPhoto);
-    setImg('rsvpBg', galleryPhotos[0] || CONFIG.coverPhoto);
-    setImg('giftBg', CONFIG.coverPhoto);
-    setImg('closingBg', CONFIG.coverPhoto);
+    var backgrounds = CONFIG.backgrounds || {};
+    setImg('heroBg', backgrounds.hero || 'assets/img/bg-pembuka.svg');
+    setImg('saveBg', backgrounds.saveDate || 'assets/img/bg-savedate.svg');
+    setImg('quoteBg', backgrounds.quote || 'assets/img/bg-kutipan.svg');
+    setImg('akadBg', backgrounds.akad || 'assets/img/bg-akad.svg');
+    setImg('resepsiBg', backgrounds.resepsi || 'assets/img/bg-resepsi.svg');
+    setImg('countBg', backgrounds.countdown || 'assets/img/bg-countdown.svg');
+    setImg('rsvpBg', backgrounds.rsvp || 'assets/img/bg-rsvp.svg');
+    setImg('giftBg', backgrounds.gift || 'assets/img/bg-amplop.svg');
+    setImg('closingBg', backgrounds.closing || 'assets/img/bg-penutup.svg');
 
     var rsvpName = byId('rsvpName');
     if (rsvpName && guestName !== 'Nama Tamu') rsvpName.value = guestName;

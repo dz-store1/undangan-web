@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Placeholder foto mempelai wanita">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8ecdf"/><stop offset="1" stop-color="#b7c3a5"/></linearGradient></defs>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa393"/><stop offset="1" stop-color="#5d7263"/></linearGradient></defs>
   <rect width="800" height="1000" fill="url(#g)"/>
   <path d="M150 930 V430 a250 250 0 0 1 500 0 V930 Z" fill="none" stroke="#a98548" stroke-width="5" stroke-linejoin="round"/>
   <circle cx="400" cy="440" r="78" fill="none" stroke="#6b4f2e" stroke-width="6"/>

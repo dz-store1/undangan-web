@@ -99,13 +99,15 @@ Halaman `editor.html` adalah web editor manual tanpa server:
 ### Latar foto tiap section
 
 Halaman undangan memakai slide foto penuh layar mengikuti gaya tema
-referensi: cover dan pembuka memakai foto cover; Save the Date memakai
-foto cover; kutipan memakai galeri pertama; slide Groom/Bride memakai
-foto masing-masing mempelai; Akad memakai galeri kedua; Resepsi galeri
-ketiga; hitung mundur galeri keempat; RSVP galeri pertama; amplop dan
-penutup memakai foto cover. Ganti foto-foto itu lewat editor (Foto
-Cover, Mempelai, Galeri) agar semua latar ikut berubah. Denah lokasi
-tertanam otomatis dari alamat acara pertama di konfigurasi.
+referensi, dan **setiap section memiliki foto latar sendiri** yang
+berbeda. Cover memakai foto cover; Pembuka, Save the Date, Kutipan,
+Akad, Resepsi, Hitung Mundur, RSVP, Amplop, dan Penutup masing-masing
+memakai field `backgrounds` sendiri di konfigurasi — semuanya dapat
+diunggah dari section *Foto Latar Section* di editor. Slide Groom dan
+Bride memakai foto mempelai masing-masing. Ganti foto-foto itu lewat
+editor (Foto Cover, Foto Latar Section, Mempelai) agar tidak ada dua
+section yang berlatar sama. Denah lokasi tertanam otomatis dari alamat
+acara pertama di konfigurasi.
 
 ### Jika Terbitkan belum mengubah situs
 

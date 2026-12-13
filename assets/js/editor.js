@@ -77,6 +77,43 @@
     }
   }
 
+  var BG_SLOTS = [
+    { key: 'bg-hero', field: 'hero', label: 'Pembuka', fallback: 'assets/img/bg-pembuka.svg' },
+    { key: 'bg-save', field: 'saveDate', label: 'Save the Date', fallback: 'assets/img/bg-savedate.svg' },
+    { key: 'bg-quote', field: 'quote', label: 'Kutipan', fallback: 'assets/img/bg-kutipan.svg' },
+    { key: 'bg-akad', field: 'akad', label: 'Akad', fallback: 'assets/img/bg-akad.svg' },
+    { key: 'bg-resepsi', field: 'resepsi', label: 'Resepsi', fallback: 'assets/img/bg-resepsi.svg' },
+    { key: 'bg-countdown', field: 'countdown', label: 'Hitung Mundur', fallback: 'assets/img/bg-countdown.svg' },
+    { key: 'bg-rsvp', field: 'rsvp', label: 'RSVP', fallback: 'assets/img/bg-rsvp.svg' },
+    { key: 'bg-gift', field: 'gift', label: 'Amplop Digital', fallback: 'assets/img/bg-amplop.svg' },
+    { key: 'bg-closing', field: 'closing', label: 'Penutup', fallback: 'assets/img/bg-penutup.svg' },
+  ];
+
+  function buildBgFields(config) {
+    var wrap = byId('bgFields');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    var bgs = (config && config.backgrounds) || {};
+    BG_SLOTS.forEach(function (slot) {
+      var box = document.createElement('div');
+      box.className = 'photo-row';
+      box.innerHTML =
+        '<img class="photo-thumb" id="preview-' + slot.key + '" alt="Pratinjau latar ' + slot.label + '">' +
+        '<div class="field-grid">' +
+        '<label class="photo-picker" for="photo-' + slot.key + '">' +
+        '<span class="photo-picker-title" id="pickertitle-' + slot.key + '">Pilih foto latar ' + slot.label + '</span>' +
+        '<span class="photo-picker-name" id="filename-' + slot.key + '">Foto bawaan template</span>' +
+        '</label>' +
+        '<input type="file" id="photo-' + slot.key + '" accept="image/*" hidden>' +
+        '</div>';
+      wrap.appendChild(box);
+      updatePhotoPreview(slot.key, bgs[slot.field] || slot.fallback);
+      byId('photo-' + slot.key).addEventListener('change', function (ev) {
+        handlePhoto(slot.key, ev.target.files[0]);
+      });
+    });
+  }
+
   function updatePhotoPreview(key, fallbackPath) {
     var img = byId('preview-' + key);
     var src = photoData[key] || fallbackPath || 'assets/img/cover.svg';
@@ -209,6 +246,7 @@
     });
 
     buildGalleryFields(config.gallery || []);
+    buildBgFields(config);
 
     [0, 1].forEach(function (i) {
       var gift = (config.gifts && config.gifts[i]) || {};
@@ -291,6 +329,13 @@
       });
     }
     cfg.gallery = cfg.gallery.filter(function (g) { return g.photo; });
+
+    cfg.backgrounds = {};
+    BG_SLOTS.forEach(function (slot) {
+      cfg.backgrounds[slot.field] = photoData[slot.key]
+        || (currentConfig.backgrounds && currentConfig.backgrounds[slot.field])
+        || slot.fallback;
+    });
 
     cfg.gifts = [0, 1].map(function (i) {
       return {

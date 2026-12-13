@@ -12,7 +12,7 @@
   </defs>
   <rect width="800" height="1200" fill="url(#sky)"/>
   <circle cx="400" cy="420" r="330" fill="url(#sun)"/>
-  <circle cx="400" cy="420" r="86" fill="#f2ddae" opacity="0.9"/>
+  <circle cx="400" cy="420" r="86" fill="#f2ddae" opacity="0.45"/>
   <path d="M0 760 Q 260 620 520 720 T 800 680 V1200 H0 Z" fill="#4a5a3c" opacity="0.85"/>
   <path d="M0 900 Q 300 800 560 880 T 800 860 V1200 H0 Z" fill="#35422c" opacity="0.92"/>
   <path d="M0 1040 Q 340 960 620 1020 T 800 1010 V1200 H0 Z" fill="#232b1d"/>
@@ -21,6 +21,6 @@
   <circle cx="570" cy="520" r="12" fill="#ffffff" opacity="0.22"/>
   <circle cx="230" cy="560" r="6" fill="#ffffff" opacity="0.28"/>
   <path d="M170 1080 V520 a230 230 0 0 1 460 0 V1080" fill="none" stroke="#e8cf9a" stroke-width="3" opacity="0.55"/>
-  <circle cx="348" cy="560" r="58" fill="none" stroke="#e8cf9a" stroke-width="4" opacity="0.8"/>
-  <circle cx="452" cy="560" r="58" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.75"/>
+  <circle cx="348" cy="560" r="58" fill="none" stroke="#e8cf9a" stroke-width="4" opacity="0.35"/>
+  <circle cx="452" cy="560" r="58" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.3"/>
 </svg>
