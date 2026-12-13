@@ -8,8 +8,12 @@
   // (hanya bila URL memuat ?preview=1, disimpan di localStorage peramban ini).
   try {
     if (new URLSearchParams(window.location.search).get('preview') === '1') {
-      var overrideRaw = window.localStorage.getItem('undangan:config-override');
-      if (overrideRaw) CONFIG = Logic.mergeConfig(CONFIG, JSON.parse(overrideRaw));
+      var overrideRaw = window.localStorage.getItem('undangan:config-override')
+        || window.localStorage.getItem('undangan:editor-draft');
+      if (overrideRaw) {
+        var parsedOverride = JSON.parse(overrideRaw);
+        CONFIG = Logic.mergeConfig(CONFIG, parsedOverride.config || parsedOverride);
+      }
     }
   } catch (e) { /* abaikan override yang rusak, pakai config.js apa adanya */ }
   var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];

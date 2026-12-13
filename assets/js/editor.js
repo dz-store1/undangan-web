@@ -148,7 +148,7 @@
       var url = URL.createObjectURL(file);
       var img = new Image();
       img.onload = function () {
-        var max = 1200;
+        var max = 1000;
         var scale = Math.min(1, max / Math.max(img.width, img.height));
         var canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale);
@@ -158,7 +158,7 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         URL.revokeObjectURL(url);
-        resolve(canvas.toDataURL('image/jpeg', 0.85));
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
       };
       img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('gambar rusak')); };
       img.src = url;
@@ -498,10 +498,9 @@
     byId('btnPreview').addEventListener('click', function () {
       var cfg = collectValidConfig();
       if (!cfg) return;
-      try {
-        window.localStorage.setItem('undangan:config-override', JSON.stringify(cfg));
-      } catch (e) {
-        setStatus('Pratinjau gagal disimpan di peramban (penyimpanan penuh?).');
+      try { window.localStorage.removeItem('undangan:config-override'); } catch (e) { /* abaikan */ }
+      if (!saveDraft(cfg)) {
+        setStatus('Pratinjau gagal disimpan di peramban (penyimpanan penuh?). Kurangi jumlah atau ukuran foto latar yang diunggah, lalu coba lagi.');
         return;
       }
       var guest = val('previewGuest') || 'Tamu Contoh';

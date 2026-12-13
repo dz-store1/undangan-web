@@ -212,6 +212,20 @@ test('setiap section punya slot foto latar sendiri yang berbeda dan bisa diungga
   assert.match(editorHtml, /id="bgFields"/);
 });
 
+test('pratinjau memakai draf yang sama tanpa menggandakan penyimpanan foto', () => {
+  const editorJs = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
+  const start = editorJs.indexOf("byId('btnPreview')");
+  const end = editorJs.indexOf("byId('btnPublish')", start);
+  const handler = editorJs.slice(start, end);
+  assert.match(handler, /removeItem\('undangan:config-override'\)/);
+  assert.match(handler, /saveDraft\(cfg\)/);
+  assert.equal(handler.includes("setItem('undangan:config-override'"), false);
+  assert.match(editorJs, /var max = 1000;/);
+  const main = readFileSync(new URL('../assets/js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /getItem\('undangan:editor-draft'\)/);
+  assert.match(main, /\.config \|\|/);
+});
+
 test('sesi login editor tidak disimpan sehingga refresh meminta kata sandi lagi', () => {
   const js = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
   assert.equal(js.includes('sessionStorage'), false);
