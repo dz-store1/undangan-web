@@ -36,6 +36,9 @@ Foto: ganti berkas di `assets/img/` (`cover.svg`, `groom.svg`,
 `bride.svg`, `galeri-1.svg` … `galeri-4.svg`) dengan foto asli.
 FOTO yang dipakai harus milik sendiri atau berizin. Nama berkas boleh
 dipertahankan apa adanya, atau ubah path-nya di `config.js`.
+Foto cover dan mempelai diposisikan dengan `object-position: center 20%`
+(wajah di zona aman atas frame lengkung); bila wajah subjek terpotong,
+geser posisi subjek ke atas saat memotong foto sebelum diunggah.
 
 ## Cara menerbitkan di GitHub Pages (gratis)
 

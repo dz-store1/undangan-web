@@ -102,6 +102,16 @@ test('halaman editor tersedia', () => {
   assert.match(html, /id="editorForm"/);
 });
 
+test('tombol Buka Undangan berada di atas foto cover', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const buttonIndex = html.indexOf('id="openButton"');
+  const photoIndex = html.indexOf('id="coverPhoto"');
+  assert.ok(buttonIndex > -1 && photoIndex > -1);
+  assert.ok(buttonIndex < photoIndex, 'openButton harus muncul sebelum coverPhoto');
+  const css = readFileSync(new URL('../assets/css/style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.cover-photo\s*\{[^}]*aspect-ratio:\s*4 \/ 3/);
+});
+
 test('halaman utama dan konfigurasi template tersedia', () => {
   assert.ok(existsSync(new URL('../index.html', import.meta.url)));
   assert.ok(existsSync(new URL('../assets/js/config.js', import.meta.url)));
