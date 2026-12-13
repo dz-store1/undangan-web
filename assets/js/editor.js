@@ -17,10 +17,12 @@
   var baseConfig = JSON.parse(JSON.stringify(window.CONFIG || {}));
   var currentConfig = JSON.parse(JSON.stringify(baseConfig));
   var photoData = {}; // key -> dataURL sesudah dikecilkan, kosong = pakai path config
+  var deletedPhotos = {}; // key -> true bila foto dikosongkan pengguna (transparan)
   var DRAFT_KEY = 'undangan:editor-draft';
   var draftTimer = null;
   var MAX_PHOTO_BYTES = 200 * 1024;
   var MAX_INPUT_BYTES = 15 * 1024 * 1024;
+  var TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAAAAA==';
 
   function byId(id) { return document.getElementById(id); }
   function val(id) { var el = byId(id); return el ? el.value.trim() : ''; }
@@ -40,6 +42,32 @@
     fieldset.classList.toggle('mode-color', !isImage);
     var hexEl = byId('pageBgHex');
     if (hexEl) hexEl.textContent = colorEl.value.toUpperCase();
+    var opEl = byId('f-pageBgOpacity');
+    var opLabel = byId('pageBgOpacityLabel');
+    if (opEl && opLabel) opLabel.textContent = opEl.value + '%';
+    var preview = byId('preview-page-bg');
+    if (preview && opEl) preview.style.opacity = String(parseInt(opEl.value, 10) / 100);
+  }
+  function opacityVal(key) {
+    var el = byId('opacity-' + key);
+    if (!el) return 100;
+    var v = parseInt(el.value, 10);
+    return isNaN(v) ? 100 : Math.max(0, Math.min(100, v));
+  }
+  function setOpacity(key, pct) {
+    var el = byId('opacity-' + key);
+    var parsed = parseInt(pct, 10);
+    var value = isNaN(parsed) ? 100 : Math.max(0, Math.min(100, parsed));
+    if (el) el.value = String(value);
+    var label = byId('opacitylabel-' + key);
+    if (label) label.textContent = value + '%';
+    var preview = byId('preview-' + key);
+    if (preview) preview.style.opacity = String(value / 100);
+    return value;
+  }
+  function bindOpacity(key) {
+    var el = byId('opacity-' + key);
+    if (el) el.addEventListener('input', function () { setOpacity(key, el.value); });
   }
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
   function tzMinutes() { return parseInt(byId('f-tzOffset').value, 10) || 420; }
@@ -78,6 +106,7 @@
           '<span class="photo-picker-name" id="filename-gallery' + idx + '">Foto bawaan template</span>' +
           '</label>' +
           '<input type="file" id="photo-gallery' + idx + '" accept="image/*" hidden>' +
+          '<button type="button" class="btn-text-danger photo-clear-btn" id="btn-clear-gallery' + idx + '" aria-label="Hapus foto galeri ' + (idx + 1) + '" disabled>✕ Hapus foto</button>' +
           '<label>Keterangan (opsional)<input type="text" id="gallery-caption' + idx + '"></label>' +
           '</div>';
         wrap.appendChild(box);
@@ -86,20 +115,23 @@
         byId('photo-gallery' + idx).addEventListener('change', function (ev) {
           handlePhoto('gallery' + idx, ev.target.files[0]);
         });
+        byId('btn-clear-gallery' + idx).addEventListener('click', function () {
+          clearPhoto('gallery' + idx, 'galeri ' + (idx + 1));
+        });
       })(i);
     }
   }
 
   var BG_SLOTS = [
-    { key: 'bg-hero', field: 'hero', label: 'Pembuka', fallback: 'assets/img/bg-pembuka.svg' },
-    { key: 'bg-save', field: 'saveDate', label: 'Save the Date', fallback: 'assets/img/bg-savedate.svg' },
-    { key: 'bg-quote', field: 'quote', label: 'Kutipan', fallback: 'assets/img/bg-kutipan.svg' },
-    { key: 'bg-akad', field: 'akad', label: 'Akad', fallback: 'assets/img/bg-akad.svg' },
-    { key: 'bg-resepsi', field: 'resepsi', label: 'Resepsi', fallback: 'assets/img/bg-resepsi.svg' },
-    { key: 'bg-countdown', field: 'countdown', label: 'Hitung Mundur', fallback: 'assets/img/bg-countdown.svg' },
-    { key: 'bg-rsvp', field: 'rsvp', label: 'RSVP', fallback: 'assets/img/bg-rsvp.svg' },
-    { key: 'bg-gift', field: 'gift', label: 'Amplop Digital', fallback: 'assets/img/bg-amplop.svg' },
-    { key: 'bg-closing', field: 'closing', label: 'Penutup', fallback: 'assets/img/bg-penutup.svg' },
+    { key: 'bg-hero', field: 'hero', label: 'Pembuka', fallback: '' },
+    { key: 'bg-save', field: 'saveDate', label: 'Save the Date', fallback: '' },
+    { key: 'bg-quote', field: 'quote', label: 'Kutipan', fallback: '' },
+    { key: 'bg-akad', field: 'akad', label: 'Akad', fallback: '' },
+    { key: 'bg-resepsi', field: 'resepsi', label: 'Resepsi', fallback: '' },
+    { key: 'bg-countdown', field: 'countdown', label: 'Hitung Mundur', fallback: '' },
+    { key: 'bg-rsvp', field: 'rsvp', label: 'RSVP', fallback: '' },
+    { key: 'bg-gift', field: 'gift', label: 'Amplop Digital', fallback: '' },
+    { key: 'bg-closing', field: 'closing', label: 'Penutup', fallback: '' },
   ];
 
   function buildBgFields(config) {
@@ -109,35 +141,69 @@
     var bgs = (config && config.backgrounds) || {};
     BG_SLOTS.forEach(function (slot) {
       var box = document.createElement('div');
-      box.className = 'photo-row';
+      box.className = 'photo-slot-card';
       box.innerHTML =
+        '<div class="photo-slot-head">' +
+        '<span class="photo-slot-title">Foto latar ' + slot.label + '</span>' +
+        '<span class="photo-slot-state" id="filename-' + slot.key + '">Foto bawaan template</span>' +
+        '</div>' +
+        '<div class="photo-row">' +
         '<img class="photo-thumb" id="preview-' + slot.key + '" alt="Pratinjau latar ' + slot.label + '">' +
-        '<div class="field-grid">' +
+        '<div class="field-grid photo-actions">' +
         '<label class="photo-picker" for="photo-' + slot.key + '">' +
         '<span class="photo-picker-title" id="pickertitle-' + slot.key + '">Pilih foto latar ' + slot.label + '</span>' +
-        '<span class="photo-picker-name" id="filename-' + slot.key + '">Foto bawaan template</span>' +
         '</label>' +
-        '<input type="file" id="photo-' + slot.key + '" accept="image/*" hidden>' +
-        '</div>';
+        '<button type="button" class="btn-text-danger photo-clear-btn" id="btn-clear-' + slot.key + '" aria-label="Hapus foto latar ' + slot.label + '" disabled>✕ Hapus foto</button>' +
+        '</div>' +
+        '</div>' +
+        '<label class="opacity-control">' +
+        '<span class="opacity-head"><span>Opasitas foto latar ' + slot.label + '</span><span class="opacity-value" id="opacitylabel-' + slot.key + '">100%</span></span>' +
+        '<input type="range" id="opacity-' + slot.key + '" min="0" max="100" step="1" value="100">' +
+        '<span class="opacity-scale"><span>0% transparan</span><span>100% utuh</span></span>' +
+        '</label>' +
+        '<input type="file" id="photo-' + slot.key + '" accept="image/*" hidden>';
       wrap.appendChild(box);
       updatePhotoPreview(slot.key, bgs[slot.field] || slot.fallback);
       byId('photo-' + slot.key).addEventListener('change', function (ev) {
         handlePhoto(slot.key, ev.target.files[0]);
       });
+      byId('btn-clear-' + slot.key).addEventListener('click', function () {
+        clearPhoto(slot.key, 'latar ' + slot.label);
+      });
+      bindOpacity(slot.key);
+      setOpacity(slot.key, config && config.backgroundOpacity ? config.backgroundOpacity[slot.field] : undefined);
     });
   }
 
   function updatePhotoPreview(key, fallbackPath) {
     var img = byId('preview-' + key);
-    var src = photoData[key] || fallbackPath || 'assets/img/cover.svg';
+    var src = photoData[key] || fallbackPath || TRANSPARENT_PIXEL;
     if (img) img.src = src;
+    var clearBtn = byId('btn-clear-' + key);
+    if (clearBtn) clearBtn.disabled = !(photoData[key] || fallbackPath);
     var fileName = byId('filename-' + key);
     if (fileName && !photoData[key]) {
-      var isSavedPhoto = !!(fallbackPath && fallbackPath.indexOf('data:') === 0);
-      fileName.textContent = isSavedPhoto ? 'Foto tersimpan (draf terakhir)' : 'Foto bawaan template';
       var pickerTitle = byId('pickertitle-' + key);
-      if (pickerTitle && isSavedPhoto) pickerTitle.textContent = 'Ganti foto';
+      if (deletedPhotos[key] || !fallbackPath) {
+        fileName.textContent = 'Tidak ada foto (transparan)';
+      } else {
+        var isSavedPhoto = fallbackPath.indexOf('data:') === 0;
+        fileName.textContent = isSavedPhoto ? 'Foto tersimpan (draf terakhir)' : 'Foto bawaan template';
+        if (pickerTitle && isSavedPhoto) pickerTitle.textContent = pickerTitle.textContent.replace(/^Pilih/, 'Ganti');
+      }
     }
+  }
+
+  function clearPhoto(key, label) {
+    delete photoData[key];
+    deletedPhotos[key] = true;
+    var input = byId('photo-' + key);
+    if (input) input.value = '';
+    updatePhotoPreview(key, '');
+    var pickerTitle = byId('pickertitle-' + key);
+    if (pickerTitle) pickerTitle.textContent = 'Pilih foto ' + (label || key);
+    scheduleSaveDraft();
+    setStatus('Foto ' + (label || key) + ' dihapus. Latar sesi ini kini transparan dan menembus ke background halaman. Klik Terbitkan bila sudah selesai.');
   }
 
   function handlePhoto(key, file) {
@@ -147,12 +213,13 @@
       return;
     }
     downscaleImage(file).then(function (dataUrl) {
+      delete deletedPhotos[key];
       photoData[key] = dataUrl;
       updatePhotoPreview(key, '');
       var fileNameEl = byId('filename-' + key);
       if (fileNameEl) fileNameEl.textContent = file.name;
       var pickerTitle = byId('pickertitle-' + key);
-      if (pickerTitle) pickerTitle.textContent = 'Ganti foto';
+      if (pickerTitle) pickerTitle.textContent = pickerTitle.textContent.replace(/^Pilih/, 'Ganti');
       scheduleSaveDraft();
       setStatus('Foto dimuat dari berkas Anda. Klik Pratinjau untuk melihat, atau Terbitkan untuk mengunggah ke GitHub.');
     }).catch(function () {
@@ -245,6 +312,7 @@
   function populate(config) {
     currentConfig = clone(config);
     photoData = {};
+    deletedPhotos = {};
 
     setVal('f-coupleNickNames', config.coupleNickNames);
     setVal('f-demoBadge', config.demoBadge);
@@ -253,7 +321,15 @@
     setVal('f-musicUrl', config.musicUrl);
     setVal('f-pageBgMode', config.pageBackgroundMode || 'color');
     setVal('f-pageBgColor', config.pageBackgroundColor || '#4e5b41');
-    updatePhotoPreview('page-bg', config.pageBackgroundPhoto || 'assets/img/bg-halaman.svg');
+    updatePhotoPreview('page-bg', config.pageBackgroundPhoto || '');
+    setVal('f-pageBgOpacity', config.pageBackgroundOpacity != null ? config.pageBackgroundOpacity : 100);
+    var photoOp = config.photoOpacity || {};
+    setOpacity('cover', photoOp.cover);
+    setOpacity('groom', photoOp.groom);
+    setOpacity('bride', photoOp.bride);
+    BG_SLOTS.forEach(function (slot) {
+      setOpacity(slot.key, config.backgroundOpacity ? config.backgroundOpacity[slot.field] : undefined);
+    });
     syncPageBgControls();
 
     updatePhotoPreview('cover', config.coverPhoto || '');
@@ -334,14 +410,17 @@
     cfg.musicUrl = val('f-musicUrl');
     cfg.pageBackgroundMode = val('f-pageBgMode') === 'image' ? 'image' : 'color';
     cfg.pageBackgroundColor = val('f-pageBgColor') || '#4e5b41';
-    cfg.pageBackgroundPhoto = photoData['page-bg'] || cfg.pageBackgroundPhoto || 'assets/img/bg-halaman.svg';
+    cfg.pageBackgroundPhoto = deletedPhotos['page-bg'] ? '' : (photoData['page-bg'] || cfg.pageBackgroundPhoto || '');
 
-    if (photoData.cover) cfg.coverPhoto = photoData.cover;
+    if (deletedPhotos.cover) cfg.coverPhoto = '';
+    else if (photoData.cover) cfg.coverPhoto = photoData.cover;
 
     cfg.mempelaiPria = spouseFromForm('groom', cfg.mempelaiPria);
-    if (photoData.groom) cfg.mempelaiPria.photo = photoData.groom;
+    if (deletedPhotos.groom) cfg.mempelaiPria.photo = '';
+    else if (photoData.groom) cfg.mempelaiPria.photo = photoData.groom;
     cfg.mempelaiWanita = spouseFromForm('bride', cfg.mempelaiWanita);
-    if (photoData.bride) cfg.mempelaiWanita.photo = photoData.bride;
+    if (deletedPhotos.bride) cfg.mempelaiWanita.photo = '';
+    else if (photoData.bride) cfg.mempelaiWanita.photo = photoData.bride;
 
     var tz = tzMinutes();
     cfg.events = [];
@@ -362,7 +441,7 @@
     for (var i = 0; i < 4; i++) {
       var existing = (currentConfig.gallery && currentConfig.gallery[i]) || {};
       cfg.gallery.push({
-        photo: photoData['gallery' + i] || existing.photo || '',
+        photo: deletedPhotos['gallery' + i] ? '' : (photoData['gallery' + i] || existing.photo || ''),
         caption: val('gallery-caption' + i),
       });
     }
@@ -370,10 +449,23 @@
 
     cfg.backgrounds = {};
     BG_SLOTS.forEach(function (slot) {
-      cfg.backgrounds[slot.field] = photoData[slot.key]
+      cfg.backgrounds[slot.field] = deletedPhotos[slot.key] ? ''
+        : (photoData[slot.key]
         || (currentConfig.backgrounds && currentConfig.backgrounds[slot.field])
-        || slot.fallback;
+        || slot.fallback);
     });
+
+    cfg.backgroundOpacity = {};
+    BG_SLOTS.forEach(function (slot) {
+      cfg.backgroundOpacity[slot.field] = opacityVal(slot.key);
+    });
+    cfg.photoOpacity = {
+      cover: opacityVal('cover'),
+      groom: opacityVal('groom'),
+      bride: opacityVal('bride'),
+    };
+    var pageOp = parseInt(val('f-pageBgOpacity'), 10);
+    cfg.pageBackgroundOpacity = isNaN(pageOp) ? 100 : Math.max(0, Math.min(100, pageOp));
 
     cfg.gifts = [0, 1].map(function (i) {
       return {
@@ -519,14 +611,28 @@
 
   /* ---------- Pasang semua handler ---------- */
   function initEditor() {
+    var photoClearLabels = {
+      cover: 'cover',
+      groom: 'mempelai pria',
+      bride: 'mempelai wanita',
+      'page-bg': 'background halaman',
+    };
     ['cover', 'groom', 'bride', 'page-bg'].forEach(function (key) {
       byId('photo-' + key).addEventListener('change', function (ev) {
         handlePhoto(key, ev.target.files[0]);
       });
+      var clearBtn = byId('btn-clear-' + key);
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          clearPhoto(key, photoClearLabels[key] || key);
+        });
+      }
     });
     byId('f-tzOffset').addEventListener('change', refreshEventTimesFromDataset);
     byId('f-pageBgMode').addEventListener('change', syncPageBgControls);
     byId('f-pageBgColor').addEventListener('input', syncPageBgControls);
+    byId('f-pageBgOpacity').addEventListener('input', syncPageBgControls);
+    ['cover', 'groom', 'bride'].forEach(bindOpacity);
     byId('editorForm').addEventListener('input', scheduleSaveDraft);
     byId('editorForm').addEventListener('change', scheduleSaveDraft);
     ['akad', 'resepsi'].forEach(function (key) {

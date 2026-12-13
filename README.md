@@ -110,7 +110,13 @@ section yang berlatar sama. Denah lokasi tertanam otomatis dari alamat
 acara pertama di konfigurasi. Background paling belakang seluruh
 halaman juga dapat dipilih di section *Background Halaman* editor:
 mode *Warna tetap* dengan warna pilihan sendiri, atau mode *Gambar*
-dengan foto unggahan yang tampil di paling belakang. Foto yang diunggah lewat editor
+dengan foto unggahan yang tampil di paling belakang. Slot foto yang
+dikosongkan bersifat transparan, sehingga section tersebut tembus ke
+background halaman di belakangnya. Tiap foto juga memiliki pengatur
+*Opasitas* 0–100% di editor (cover, mempelai, semua latar section,
+dan gambar background halaman): **100% = foto utuh, 0% = transparan**.
+Tombol **Hapus foto** pada tiap slot
+mengosongkan foto tersebut sehingga latar sesinya transparan. Foto yang diunggah lewat editor
 otomatis dikecilkan hingga **maksimal 200KB per foto** (dimensi
 maksimum 1000px, kualitas diturunkan adaptif bila perlu) supaya
 seluruh slot foto — cover, mempelai, galeri, dan latar section —

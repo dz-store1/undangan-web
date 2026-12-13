@@ -25,6 +25,14 @@
     var el = byId(id);
     if (el && src) { el.src = src; if (alt) el.alt = alt; }
   }
+  function setSectionBg(id, src, opacityPct) {
+    var el = byId(id);
+    if (!el) return;
+    el.hidden = !src;
+    if (src) el.src = src;
+    var pct = parseInt(opacityPct, 10);
+    el.style.opacity = isNaN(pct) ? '1' : String(Math.max(0, Math.min(100, pct)) / 100);
+  }
   function formatDay(iso) {
     var d = new Date(iso);
     return HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear();
@@ -71,7 +79,7 @@
       if (data.motherName) parentLines.push('& ' + data.motherName);
       parentsEl.textContent = parentLines.join('\n');
     }
-    setImg(prefix + 'Photo', data.photo, 'Foto ' + (data.fullName || 'mempelai'));
+    setSectionBg(prefix + 'Photo', data.photo || '', (CONFIG.photoOpacity || {})[prefix]);
     setInstagram(prefix + 'Ig', data.instagram);
   }
 
@@ -203,6 +211,8 @@
     document.documentElement.style.setProperty('--page-bg', color);
     var img = byId('pageBgPhoto');
     if (img) {
+      var pagePct = parseInt(CONFIG.pageBackgroundOpacity, 10);
+      img.style.opacity = isNaN(pagePct) ? '1' : String(Math.max(0, Math.min(100, pagePct)) / 100);
       if (mode === 'image' && CONFIG.pageBackgroundPhoto) {
         img.src = CONFIG.pageBackgroundPhoto;
         img.hidden = false;
@@ -222,7 +232,7 @@
     setText('coverNames', CONFIG.coupleNickNames);
     setText('heroNames', CONFIG.coupleNickNames);
     setText('closingNames', CONFIG.coupleNickNames);
-    setImg('coverPhoto', CONFIG.coverPhoto, 'Foto cover ' + (CONFIG.coupleNickNames || ''));
+    setSectionBg('coverPhoto', CONFIG.coverPhoto || '', (CONFIG.photoOpacity || {}).cover);
 
     renderSpouse('groom', CONFIG.mempelaiPria);
     renderSpouse('bride', CONFIG.mempelaiWanita);
@@ -247,15 +257,16 @@
     renderGifts();
 
     var backgrounds = CONFIG.backgrounds || {};
-    setImg('heroBg', backgrounds.hero || 'assets/img/bg-pembuka.svg');
-    setImg('saveBg', backgrounds.saveDate || 'assets/img/bg-savedate.svg');
-    setImg('quoteBg', backgrounds.quote || 'assets/img/bg-kutipan.svg');
-    setImg('akadBg', backgrounds.akad || 'assets/img/bg-akad.svg');
-    setImg('resepsiBg', backgrounds.resepsi || 'assets/img/bg-resepsi.svg');
-    setImg('countBg', backgrounds.countdown || 'assets/img/bg-countdown.svg');
-    setImg('rsvpBg', backgrounds.rsvp || 'assets/img/bg-rsvp.svg');
-    setImg('giftBg', backgrounds.gift || 'assets/img/bg-amplop.svg');
-    setImg('closingBg', backgrounds.closing || 'assets/img/bg-penutup.svg');
+    var bgOpacity = CONFIG.backgroundOpacity || {};
+    setSectionBg('heroBg', backgrounds.hero || '', bgOpacity.hero);
+    setSectionBg('saveBg', backgrounds.saveDate || '', bgOpacity.saveDate);
+    setSectionBg('quoteBg', backgrounds.quote || '', bgOpacity.quote);
+    setSectionBg('akadBg', backgrounds.akad || '', bgOpacity.akad);
+    setSectionBg('resepsiBg', backgrounds.resepsi || '', bgOpacity.resepsi);
+    setSectionBg('countBg', backgrounds.countdown || '', bgOpacity.countdown);
+    setSectionBg('rsvpBg', backgrounds.rsvp || '', bgOpacity.rsvp);
+    setSectionBg('giftBg', backgrounds.gift || '', bgOpacity.gift);
+    setSectionBg('closingBg', backgrounds.closing || '', bgOpacity.closing);
 
     var rsvpName = byId('rsvpName');
     if (rsvpName && guestName !== 'Nama Tamu') rsvpName.value = guestName;

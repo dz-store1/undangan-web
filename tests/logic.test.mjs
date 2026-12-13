@@ -199,8 +199,7 @@ test('setiap section punya slot foto latar sendiri yang berbeda dan bisa diungga
   assert.equal(entries.length, 9);
   assert.deepEqual(entries.map((m) => m[1]).sort(), ['akad', 'closing', 'countdown', 'gift', 'hero', 'quote', 'resepsi', 'rsvp', 'saveDate']);
   const editorForDefaults = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
-  const fallbackPaths = [...editorForDefaults.matchAll(/assets\/img\/bg-[a-z]+\.svg/g)].map((m) => m[0]);
-  assert.equal(new Set(fallbackPaths).size, 10, 'foto latar bawaan tiap section harus berbeda');
+  assert.equal([...editorForDefaults.matchAll(/fallback: ''/g)].length, 9, 'bawaan sembilan slot latar harus kosong/transparan');
   for (const key of ['hero', 'saveDate', 'quote', 'akad', 'resepsi', 'countdown', 'rsvp', 'gift', 'closing']) {
     assert.match(block, new RegExp('"' + key + '":'));
   }
@@ -213,6 +212,65 @@ test('setiap section punya slot foto latar sendiri yang berbeda dan bisa diungga
   assert.match(editorJs, /photoData\[slot\.key\]/);
   const editorHtml = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
   assert.match(editorHtml, /id="bgFields"/);
+});
+
+test('tiap foto punya pengatur transparansi dan slot kosong tampil transparan', () => {
+  const main = readFileSync(new URL('../assets/js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /function setSectionBg\(/);
+  assert.match(main, /el\.hidden = !src;/);
+  assert.match(main, /CONFIG\.backgroundOpacity/);
+  assert.match(main, /CONFIG\.photoOpacity/);
+  assert.match(main, /CONFIG\.pageBackgroundOpacity/);
+  const editorJs = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
+  assert.match(editorJs, /type="range"/);
+  assert.match(editorJs, /cfg\.backgroundOpacity/);
+  assert.match(editorJs, /cfg\.photoOpacity/);
+  assert.match(editorJs, /cfg\.pageBackgroundOpacity/);
+  const editorHtml = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
+  assert.match(editorHtml, /id="opacity-cover"/);
+  assert.match(editorHtml, /id="f-pageBgOpacity"/);
+  const config = readFileSync(new URL('../assets/js/config.js', import.meta.url), 'utf8');
+  assert.match(config, /backgroundOpacity/);
+  assert.match(config, /photoOpacity/);
+  assert.match(config, /pageBackgroundOpacity/);
+});
+
+test('tombol hapus foto tiap sesi mengosongkan foto agar transparan', () => {
+  const editorHtml = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
+  for (const id of ['btn-clear-cover', 'btn-clear-groom', 'btn-clear-bride', 'btn-clear-page-bg']) {
+    assert.match(editorHtml, new RegExp('id="' + id + '"'));
+  }
+  assert.match(editorHtml, /class="[^"]*opacity-control[^"]*"/);
+  const editorJs = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
+  assert.match(editorJs, /var deletedPhotos = \{\};/);
+  assert.match(editorJs, /function clearPhoto\(/);
+  assert.match(editorJs, /delete photoData\[key\];/);
+  assert.match(editorJs, /deletedPhotos\[key\] = true;/);
+  assert.match(editorJs, /if \(deletedPhotos\.cover\) cfg\.coverPhoto = '';/);
+  assert.match(editorJs, /if \(deletedPhotos\.groom\) cfg\.mempelaiPria\.photo = '';/);
+  assert.match(editorJs, /if \(deletedPhotos\.bride\) cfg\.mempelaiWanita\.photo = '';/);
+  assert.match(editorJs, /cfg\.backgrounds\[slot\.field\] = deletedPhotos\[slot\.key\] \? ''/);
+  assert.match(editorJs, /btn-clear-/);
+  const buildStart = editorJs.indexOf('function buildBgFields');
+  const buildEnd = editorJs.indexOf('function updatePhotoPreview', buildStart);
+  assert.ok(buildStart > -1 && buildEnd > buildStart, 'buildBgFields ditemukan');
+  const buildBlock = editorJs.slice(buildStart, buildEnd);
+  assert.match(buildBlock, /setOpacity\(slot\.key, .*backgroundOpacity/);
+  assert.match(buildBlock, /btn-clear-/);
+  assert.match(buildBlock, /photo-slot-card/);
+  assert.match(buildBlock, /Opasitas foto latar/);
+  assert.match(buildBlock, /100% utuh/);
+  assert.match(editorJs, /preview\.style\.opacity/);
+  assert.match(editorHtml, /Opasitas foto cover/);
+  assert.match(editorHtml, /0% transparan/);
+  const galleryStart = editorJs.indexOf('function buildGalleryFields');
+  const galleryEnd = editorJs.indexOf('var BG_SLOTS', galleryStart);
+  assert.match(editorJs.slice(galleryStart, galleryEnd), /btn-clear-/);
+  const editorCss = readFileSync(new URL('../assets/css/editor.css', import.meta.url), 'utf8');
+  assert.match(editorCss, /\.opacity-control/);
+  assert.match(editorCss, /\.photo-clear-btn/);
+  assert.match(editorCss, /\.photo-slot-card/);
+  assert.match(editorCss, /::-webkit-slider-thumb/);
 });
 
 test('pratinjau memakai draf yang sama tanpa menggandakan penyimpanan foto', () => {

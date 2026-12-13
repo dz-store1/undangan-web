@@ -77,6 +77,11 @@
               <input type="color" id="f-pageBgColor" value="#4e5b41">
               <span class="page-bg-hex" id="pageBgHex">#4E5B41</span>
             </label>
+            <label class="opacity-control">
+              <span class="opacity-head"><span>Opasitas gambar background</span><span class="opacity-value" id="pageBgOpacityLabel">100%</span></span>
+              <input type="range" id="f-pageBgOpacity" min="0" max="100" step="1" value="100">
+              <span class="opacity-scale"><span>0% transparan</span><span>100% utuh</span></span>
+            </label>
             <div class="photo-row" id="pageBgPhotoRow">
               <img class="photo-thumb" id="preview-page-bg" src="assets/img/bg-halaman.svg" alt="Pratinjau background halaman">
               <div class="field-grid">
@@ -85,6 +90,7 @@
                   <span class="photo-picker-name" id="filename-page-bg">Foto bawaan template</span>
                 </label>
                 <input type="file" id="photo-page-bg" accept="image/*" hidden>
+                <button type="button" class="btn-text-danger photo-clear-btn" id="btn-clear-page-bg" disabled>✕ Hapus foto</button>
               </div>
             </div>
             <p class="login-note" style="margin:0">Warna tetap menjadi dasar di belakang semua section. Bila memilih Gambar, foto ini tampil di paling belakang menggantikan warna.</p>
@@ -100,7 +106,9 @@
                 <span class="photo-picker-title" id="pickertitle-cover">Pilih foto cover</span>
                 <span class="photo-picker-name" id="filename-cover">Foto bawaan template</span>
               </label>
+              <label class="opacity-control"><span class="opacity-head"><span>Opasitas foto cover</span><span class="opacity-value" id="opacitylabel-cover">100%</span></span><input type="range" id="opacity-cover" min="0" max="100" step="1" value="100"><span class="opacity-scale"><span>0% transparan</span><span>100% utuh</span></span></label>
               <input type="file" id="photo-cover" accept="image/*" hidden>
+              <button type="button" class="btn-text-danger photo-clear-btn" id="btn-clear-cover" disabled>✕ Hapus foto</button>
             </div>
           </div>
         </fieldset>
@@ -114,7 +122,9 @@
                 <span class="photo-picker-title" id="pickertitle-groom">Pilih foto</span>
                 <span class="photo-picker-name" id="filename-groom">Foto bawaan template</span>
               </label>
+              <label class="opacity-control"><span class="opacity-head"><span>Opasitas foto mempelai pria</span><span class="opacity-value" id="opacitylabel-groom">100%</span></span><input type="range" id="opacity-groom" min="0" max="100" step="1" value="100"><span class="opacity-scale"><span>0% transparan</span><span>100% utuh</span></span></label>
               <input type="file" id="photo-groom" accept="image/*" hidden>
+              <button type="button" class="btn-text-danger photo-clear-btn" id="btn-clear-groom" disabled>✕ Hapus foto</button>
             </div>
           </div>
           <div class="field-grid two">
@@ -136,7 +146,9 @@
                 <span class="photo-picker-title" id="pickertitle-bride">Pilih foto</span>
                 <span class="photo-picker-name" id="filename-bride">Foto bawaan template</span>
               </label>
+              <label class="opacity-control"><span class="opacity-head"><span>Opasitas foto mempelai wanita</span><span class="opacity-value" id="opacitylabel-bride">100%</span></span><input type="range" id="opacity-bride" min="0" max="100" step="1" value="100"><span class="opacity-scale"><span>0% transparan</span><span>100% utuh</span></span></label>
               <input type="file" id="photo-bride" accept="image/*" hidden>
+              <button type="button" class="btn-text-danger photo-clear-btn" id="btn-clear-bride" disabled>✕ Hapus foto</button>
             </div>
           </div>
           <div class="field-grid two">

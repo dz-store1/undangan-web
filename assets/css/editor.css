@@ -5,7 +5,7 @@ body { background: var(--color-sage-soft); }
 .editor-page {
   max-width: 880px;
   margin: 0 auto;
-  padding: 28px 16px 148px;
+  padding: 28px 16px 168px;
 }
 
 .editor-head { text-align: center; margin-bottom: 24px; }
@@ -48,6 +48,10 @@ body { background: var(--color-sage-soft); }
 .field-grid { display: grid; gap: 16px; }
 .field-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 640px) { .field-grid.two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .editor-page { padding-left: 12px; padding-right: 12px; }
+  .login-card, .editor-fieldset { padding: 16px; }
+}
 
 .editor-fieldset label { display: grid; gap: 8px; font-size: 15px; font-weight: 600; color: var(--color-sage-dark); text-align: left; }
 .editor-fieldset input[type="text"], .editor-fieldset input[type="url"], .editor-fieldset select, .editor-fieldset input[type="date"], .editor-fieldset input[type="time"], .editor-fieldset input[type="color"], .editor-fieldset textarea {
@@ -80,7 +84,7 @@ body { background: var(--color-sage-soft); }
   cursor: pointer;
 }
 .photo-picker-title { font-size: 16px; font-weight: 600; color: var(--color-sage-dark); }
-.photo-picker-name { font-size: 14px; font-weight: 400; color: var(--color-muted); overflow-wrap: anywhere; }
+.photo-picker-name { font-size: 14px; font-weight: 500; color: var(--color-sage-dark); overflow-wrap: anywhere; }
 .editor-fieldset input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--color-sage-dark); flex: none; }
 .check-line {
   display: flex !important;
@@ -114,6 +118,71 @@ body { background: var(--color-sage-soft); }
 #pageBgFieldset.mode-image #pageBgColorLabel { opacity: 0.45; }
 #f-pageBgColor { height: 48px; padding: 4px 8px; }
 .page-bg-hex { font-weight: 600; }
+.photo-slot-card {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-paper);
+  padding: 16px;
+}
+.photo-slot-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; }
+.photo-slot-title { font-size: 16px; font-weight: 700; color: var(--color-sage-dark); }
+.photo-slot-state { font-size: 14px; font-weight: 500; color: var(--color-sage-dark); overflow-wrap: anywhere; }
+.photo-actions { align-content: start; }
+.opacity-control {
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-ivory);
+  padding: 12px 16px;
+}
+.opacity-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.opacity-value {
+  min-width: 56px;
+  border-radius: 999px;
+  background: var(--color-sage-soft);
+  color: var(--color-sage-dark);
+  padding: 4px 8px;
+  font-weight: 700;
+  text-align: center;
+}
+.opacity-scale { display: flex; justify-content: space-between; gap: 12px; color: var(--color-sage-dark); font-size: 13px; font-weight: 600; }
+.editor-fieldset input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--color-sage-dark);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+.editor-fieldset input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: var(--color-sage); }
+.editor-fieldset input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -12px;
+  border: 2px solid var(--color-paper);
+  border-radius: 50%;
+  background: var(--color-sage-dark);
+}
+.editor-fieldset input[type="range"]::-moz-range-track { height: 8px; border-radius: 999px; background: var(--color-sage); }
+.editor-fieldset input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 2px solid var(--color-paper); border-radius: 50%; background: var(--color-sage-dark); }
+.editor-fieldset .photo-clear-btn {
+  width: 100%;
+  justify-self: start;
+  min-height: 44px;
+  border: 2px solid var(--color-gold-dark);
+  border-radius: 12px;
+  background: var(--color-paper);
+  color: var(--color-gold-dark);
+  padding: 8px 16px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.editor-fieldset .photo-clear-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .photo-thumb { width: 76px; height: 92px; object-fit: cover; border-radius: 38px 38px 10px 10px; border: 1px solid var(--color-line); background: var(--color-sage-soft); flex: none; }
 .photo-path { color: var(--color-muted); font-size: 13px; overflow-wrap: anywhere; }
 
