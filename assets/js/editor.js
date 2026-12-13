@@ -10,7 +10,8 @@
    * di browser, bukan keamanan server; kode situs bersifat publik.
    */
   var PASSWORD_HASH = '0ee5197979c3c153480e8d3e51fe2db79d2b495b227f3b5208fb8508cc9d94ab';
-  var SESSION_KEY = 'undangan-editor:unlocked';
+  // Sesi login hanya di variabel memori halaman ini (tidak disimpan di
+  // peramban): setiap refresh halaman meminta kata sandi lagi.
 
   var Logic = window.UndanganLogic;
   var baseConfig = JSON.parse(JSON.stringify(window.CONFIG || {}));
@@ -295,6 +296,75 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
 
+  // ============================================================
+  // FITUR: Unduh config.js + TERBITKAN otomatis ke GitHub Pages
+  // ============================================================
+
+  // Minta token GitHub user (disimpan di localStorage, tidak pernah ke server)
+  function promptGitHubToken() {
+    var stored = localStorage.getItem('gh-token');
+    if (stored) return Promise.resolve(stored);
+    return new Promise(function (resolve) {
+      var token = prompt('Masukkan Personal Access Token GitHub Anda (scope: repo):');
+      if (!token) return resolve(null);
+      localStorage.setItem('gh-token', token);
+      resolve(token);
+    });
+  }
+
+  // Update berkas di repo dan buat commit via GitHub REST API
+  async function deployToGitHub(cfg) {
+    var token = await promptGitHubToken();
+    if (!token) {
+      setStatus('Dibatalkan: token GitHub tidak dimasukkan.');
+      return false;
+    }
+    setStatus('Sedang mengirim config ke GitHub...');
+
+    var encoded = btoa(unescape(encodeURIComponent(Logic.serializeConfig(cfg))));
+    var apiBase = 'https://api.github.com';
+    var repo = 'dz-store1/undangan-web'; // gantikan jika repo user berbeda
+    var path = 'assets/js/config.js';
+    var commitMsg = 'feat: update config dari editor statis';
+
+    // 1. Dapatkan SHA saat ini dari berkas
+    var getShaResponse = await fetch(`${apiBase}/repos/${repo}/contents/${path}`, {
+      headers: { 'Authorization': 'token ' + token }
+    });
+    if (getShaResponse.status !== 200) {
+      setStatus('Gagal ambil info repo: pastikan token punya scope `repo` dan repo benar.');
+      return false;
+    }
+    var data = await getShaResponse.json();
+    var sha = data.sha;
+
+    // 2. Update berkas via PUT
+    var putResponse = await fetch(`${apiBase}/repos/${repo}/contents/${path}`, {
+      method: 'PUT',
+      headers: {
+        'Authorization': 'token ' + token,
+        'Content-Type': 'application/vnd.github.v3+json'
+      },
+      body: JSON.stringify({
+        message: commitMsg,
+        content: encoded,
+        sha: sha,
+        branch: 'main'
+      })
+    });
+
+    if (!putResponse.ok) {
+      var err = await putResponse.text();
+      setStatus('Gagal publish ke GitHub: ' + putResponse.status + ' ' + err);
+      return false;
+    }
+
+    // 3. Trigger Pages rebuild dengan memicu commit baru (sudah otomatis via PUT di atas)
+    setStatus('Berhasil! config.js terupdate di repo. Situs live update dalam ±1 menit.');
+    // Opsional: bisa tambahkan tombol "Buka halaman live" di sini
+    return true;
+  }
+
   /* ---------- Pasang semua handler ---------- */
   function initEditor() {
     ['cover', 'groom', 'bride'].forEach(function (key) {
@@ -327,8 +397,17 @@
     byId('btnDownloadConfig').addEventListener('click', function () {
       var cfg = collectValidConfig();
       if (!cfg) return;
+      // Tanya user: mau langsung terbitkan otomatis atau hanya unduh?
+      var choice = confirm('Pilih mode:\n1. "OK" = Unduh & Terbitkan otomatis ke GitHub (situs live update ±1 menit).\n2. "Batal" = Hanya unduh config.js untuk diedit manual (commit/push sendiri).');
+      if (!choice) {
+        // User klik "Batal" → hanya unduh manual, tidak deploy
+        download('config.js', Logic.serializeConfig(cfg));
+        setStatus('Hanya diunduh manually. Ganti berkas di repo sendiri untuk menerbitkan.');
+        return;
+      }
+      // User klik "OK" → unduh + deploy otomatis
       download('config.js', Logic.serializeConfig(cfg));
-      setStatus('config.js terunduh. Ganti berkas assets/js/config.js di repo Anda dengan berkas ini, commit, lalu push.');
+      deployToGitHub(cfg);
     });
 
     byId('btnDownloadJson').addEventListener('click', function () {
@@ -358,7 +437,6 @@
 
     byId('btnLogout').addEventListener('click', function () {
       if (!window.confirm('Keluar dari editor? Perubahan yang belum diunduh sebagai config.js akan hilang dari formulir ini.')) return;
-      window.sessionStorage.removeItem(SESSION_KEY);
       byId('loginPassword').value = '';
       showLogin();
     });
@@ -373,7 +451,6 @@
     var password = byId('loginPassword').value;
     sha256Hex(password).then(function (hex) {
       if (hex === PASSWORD_HASH) {
-        window.sessionStorage.setItem(SESSION_KEY, hex);
         byId('loginNote').textContent = '';
         showEditor();
         if (!byId('editorView').dataset.ready) {
@@ -386,11 +463,7 @@
     });
   });
 
-  if (window.sessionStorage.getItem(SESSION_KEY) === PASSWORD_HASH) {
-    showEditor();
-    byId('editorView').dataset.ready = '1';
-    initEditor();
-  } else {
-    showLogin();
-  }
+  // Selalu mulai dari form login pada setiap pemuatan halaman (termasuk
+  // setelah refresh): status masuk tidak pernah disimpan di peramban.
+  showLogin();
 })();

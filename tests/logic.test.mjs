@@ -112,6 +112,11 @@ test('tombol Buka Undangan berada di atas foto cover', () => {
   assert.match(css, /\.cover-photo\s*\{[^}]*aspect-ratio:\s*4 \/ 3/);
 });
 
+test('sesi login editor tidak disimpan sehingga refresh meminta kata sandi lagi', () => {
+  const js = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
+  assert.equal(js.includes('sessionStorage'), false);
+});
+
 test('halaman utama dan konfigurasi template tersedia', () => {
   assert.ok(existsSync(new URL('../index.html', import.meta.url)));
   assert.ok(existsSync(new URL('../assets/js/config.js', import.meta.url)));
