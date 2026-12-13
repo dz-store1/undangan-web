@@ -88,7 +88,7 @@ h3 { font-size: 22px; font-weight: 600; }
   inset: 0;
   z-index: 50;
   overflow: hidden;
-  background: var(--color-sage-dark);
+  background: transparent;
   transition: transform 700ms ease, opacity 700ms ease;
 }
 .cover.is-open { transform: translateY(-100%); opacity: 0.98; pointer-events: none; }
@@ -108,6 +108,7 @@ h3 { font-size: 22px; font-weight: 600; }
   justify-content: space-between;
   text-align: center;
   color: var(--color-white);
+  text-shadow: 0 1px 12px var(--color-shade-45);
   padding: calc(24px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
 }
 .cover-top { margin-top: 12vh; animation: coverFadeDown 1200ms ease both; }
@@ -169,7 +170,7 @@ h3 { font-size: 22px; font-weight: 600; }
   padding: 0;
   overflow: hidden;
   text-align: left;
-  background: var(--color-sage-dark);
+  background: transparent;
 }
 .slide-plain { background: var(--page-bg); }
 body.page-bg-image .slide-plain { background: linear-gradient(to top, var(--color-shade-60), var(--color-shade-30)); }
@@ -177,7 +178,7 @@ body.page-bg-image .slide-plain { background: linear-gradient(to top, var(--colo
 .slide-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .slide-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, var(--color-shade-30), var(--color-shade-60)); }
 .slide-shade.shade-bottom { background: linear-gradient(to top, var(--color-shade-75) 0%, var(--color-shade-60) 45%, var(--color-shade-30) 100%); }
-.slide-content { position: relative; z-index: 1; width: 100%; padding: 32px 24px calc(28px + env(safe-area-inset-bottom)); color: var(--color-white); }
+.slide-content { position: relative; z-index: 1; width: 100%; padding: 32px 24px calc(28px + env(safe-area-inset-bottom)); color: var(--color-white); text-shadow: 0 1px 12px var(--color-shade-45); }
 .slide-content-end { align-self: flex-end; text-align: center; padding-bottom: 96px; }
 .slide-content-bottomleft { align-self: flex-end; padding-bottom: var(--space-section); }
 .slide-content-center { align-self: center; }
@@ -187,7 +188,7 @@ body.page-bg-image .slide-plain { background: linear-gradient(to top, var(--colo
 
 /* ---------- Pembuka & Save the Date ---------- */
 .hero-names { font-size: clamp(38px, 11vw, 50px); line-height: 1.3; text-transform: uppercase; color: var(--color-white); margin: 0; }
-.ornament { display: block; margin: 20px auto 0; }
+.ornament { display: block; margin: 20px auto 0; filter: drop-shadow(0 1px 4px var(--color-shade-45)); }
 .save-title { font-size: 25px; line-height: 1.5; text-transform: uppercase; color: var(--color-white); margin: 0; }
 .save-title span { display: block; }
 .save-title .save-the { text-transform: lowercase; }

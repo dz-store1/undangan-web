@@ -31,7 +31,11 @@
     el.hidden = !src;
     if (src) el.src = src;
     var pct = parseInt(opacityPct, 10);
-    el.style.opacity = isNaN(pct) ? '1' : String(Math.max(0, Math.min(100, pct)) / 100);
+    var fraction = isNaN(pct) ? 1 : Math.max(0, Math.min(100, pct)) / 100;
+    el.style.opacity = String(fraction);
+    var wrap = el.parentElement;
+    var shade = wrap ? wrap.querySelector('.slide-shade, .cover-shade') : null;
+    if (shade) shade.style.opacity = String(src ? fraction : 0);
   }
   function formatDay(iso) {
     var d = new Date(iso);
@@ -207,7 +211,7 @@
 
   function renderPageBackground() {
     var mode = CONFIG.pageBackgroundMode === 'image' ? 'image' : 'color';
-    var color = CONFIG.pageBackgroundColor || '#4e5b41';
+    var color = mode === 'image' ? '#000000' : (CONFIG.pageBackgroundColor || '#4e5b41');
     document.documentElement.style.setProperty('--page-bg', color);
     var img = byId('pageBgPhoto');
     if (img) {

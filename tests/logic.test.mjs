@@ -273,6 +273,18 @@ test('tombol hapus foto tiap sesi mengosongkan foto agar transparan', () => {
   assert.match(editorCss, /::-webkit-slider-thumb/);
 });
 
+test('transparansi foto tembus ke background undangan, bukan warna tetap', () => {
+  const css = readFileSync(new URL('../assets/css/style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.slide\s*\{[^}]*background:\s*transparent/);
+  assert.match(css, /\.cover\s*\{[^}]*background:\s*transparent/);
+  assert.equal(/\.slide\s*\{[^}]*--color-sage-dark[^}]*\}/.test(css.split('\n').slice(164, 174).join('\n')), false);
+  const main = readFileSync(new URL('../assets/js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /shade\.style\.opacity/);
+  assert.match(main, /\.slide-shade, \.cover-shade/);
+  assert.match(main, /src \? fraction : 0/);
+  assert.match(main, /mode === 'image' \? '#000000'/);
+});
+
 test('pratinjau memakai draf yang sama tanpa menggandakan penyimpanan foto', () => {
   const editorJs = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
   const start = editorJs.indexOf("byId('btnPreview')");
