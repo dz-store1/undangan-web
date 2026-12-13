@@ -283,6 +283,21 @@ test('transparansi foto tembus ke background undangan, bukan warna tetap', () =>
   assert.match(main, /\.slide-shade, \.cover-shade/);
   assert.match(main, /src \? fraction : 0/);
   assert.match(main, /mode === 'image' \? '#000000'/);
+  assert.match(main, /0\.05 \+ effective \* 0\.95/);
+});
+
+test('halaman terkunci di cover sampai tombol Buka Undangan diklik', () => {
+  const css = readFileSync(new URL('../assets/css/style.css', import.meta.url), 'utf8');
+  assert.match(css, /html\.is-locked[^{]*\{[^}]*overflow:\s*hidden/);
+  const main = readFileSync(new URL('../assets/js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /classList\.add\('is-locked'\)/);
+  assert.match(main, /classList\.remove\('is-locked'\)/);
+  assert.match(main, /body\.style\.position = 'fixed'/);
+  assert.match(main, /body\.style\.position = ''/);
+  const setupStart = main.indexOf('function setupCover()');
+  const setupEnd = main.indexOf('function setupRsvp()', setupStart);
+  const setupBlock = main.slice(setupStart, setupEnd);
+  assert.ok(setupBlock.indexOf("remove('is-locked')") < setupBlock.indexOf("scrollTo(0, 0)"), 'kunci dibuka sebelum scroll ke atas');
 });
 
 test('pratinjau memakai draf yang sama tanpa menggandakan penyimpanan foto', () => {

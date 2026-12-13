@@ -8,7 +8,9 @@ unggah ke GitHub, selesai.
 ## Fitur
 
 - Cover “Buka Undangan” dengan sapaan tamu per-nama lewat parameter
-  tautan, contoh: `index.html?to=Budi%20Santoso`
+  tautan, contoh: `index.html?to=Budi%20Santoso`. Halaman terkunci
+  di cover (satu layar, tidak bisa di-scroll) sampai tombol
+  “Buka Undangan” diklik.
 - Hero + tanggal, hitung mundur otomatis ke acara terdekat
 - Profil kedua mempelai: foto, nama lengkap, orang tua, tautan Instagram
 - Kartu acara (akad/resepsi) dengan tombol petunjuk lokasi Google Maps
@@ -116,8 +118,9 @@ background halaman di belakangnya. Tiap foto juga memiliki pengatur
 *Opasitas* 0–100% di editor (cover, mempelai, semua latar section,
 dan gambar background halaman): **100% = foto utuh, 0% = transparan**.
 Pada 0% foto section benar-benar tembus ke background undangan di
-belakangnya (lapisan shade ikut memudar habis), sedangkan gambar
-background halaman pada mode *Gambar* memudar ke hitam.
+belakangnya, dengan lapisan shade hitam tipis minimum 5% yang tersisa
+pada tiap foto section, sedangkan gambar background halaman pada
+mode *Gambar* memudar ke hitam.
 Tombol **Hapus foto** pada tiap slot
 mengosongkan foto tersebut sehingga latar sesinya transparan. Foto yang diunggah lewat editor
 otomatis dikecilkan hingga **maksimal 200KB per foto** (dimensi

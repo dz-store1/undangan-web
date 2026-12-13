@@ -35,7 +35,8 @@
     el.style.opacity = String(fraction);
     var wrap = el.parentElement;
     var shade = wrap ? wrap.querySelector('.slide-shade, .cover-shade') : null;
-    if (shade) shade.style.opacity = String(src ? fraction : 0);
+    var effective = src ? fraction : 0;
+    if (shade) shade.style.opacity = String(0.05 + effective * 0.95);
   }
   function formatDay(iso) {
     var d = new Date(iso);
@@ -309,7 +310,19 @@
   }
 
   function setupCover() {
+    document.documentElement.classList.add('is-locked');
+    document.body.style.position = 'fixed';
+    document.body.style.top = '0';
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.width = '100%';
     byId('openButton').addEventListener('click', function () {
+      document.documentElement.classList.remove('is-locked');
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.left = '';
+      document.body.style.right = '';
+      document.body.style.width = '';
       byId('cover').classList.add('is-open');
       window.scrollTo(0, 0);
       setTimeout(function () { byId('cover').style.display = 'none'; }, 750);
