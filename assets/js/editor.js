@@ -209,6 +209,13 @@
     });
 
     buildGalleryFields(config.gallery || []);
+
+    [0, 1].forEach(function (i) {
+      var gift = (config.gifts && config.gifts[i]) || {};
+      setVal('gift' + i + '-bank', gift.bank);
+      setVal('gift' + i + '-number', gift.number);
+      setVal('gift' + i + '-name', gift.name);
+    });
   }
 
   function refreshEventTimesFromDataset() {
@@ -284,6 +291,14 @@
       });
     }
     cfg.gallery = cfg.gallery.filter(function (g) { return g.photo; });
+
+    cfg.gifts = [0, 1].map(function (i) {
+      return {
+        bank: val('gift' + i + '-bank'),
+        number: val('gift' + i + '-number'),
+        name: val('gift' + i + '-name'),
+      };
+    }).filter(function (g) { return g.number; });
     return cfg;
   }
 

@@ -91,6 +91,21 @@ Halaman `editor.html` adalah web editor manual tanpa server:
    selalu periksa ringkasan berbahasa Indonesia di bawah field
    tanggal (“28 Desember 2026, Pukul 07.00–09.00 WIB”) sebagai
    konfirmasi hasil akhir tanggal dan jam yang tersimpan.
+8. **Amplop Digital:** isi bank, nomor, dan atas nama pada section
+   *Amplop Digital* di editor (maksimal 2 rekening). Nomor contoh
+   `1234 …` wajib diganti rekening asli milik sendiri, atau kosongkan
+   nomor rekening agar section amplop tidak tampil.
+
+### Latar foto tiap section
+
+Halaman undangan memakai slide foto penuh layar mengikuti gaya tema
+referensi: cover dan pembuka memakai foto cover; Save the Date memakai
+foto cover; kutipan memakai galeri pertama; slide Groom/Bride memakai
+foto masing-masing mempelai; Akad memakai galeri kedua; Resepsi galeri
+ketiga; hitung mundur galeri keempat; RSVP galeri pertama; amplop dan
+penutup memakai foto cover. Ganti foto-foto itu lewat editor (Foto
+Cover, Mempelai, Galeri) agar semua latar ikut berubah. Denah lokasi
+tertanam otomatis dari alamat acara pertama di konfigurasi.
 
 ### Jika Terbitkan belum mengubah situs
 

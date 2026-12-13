@@ -9,140 +9,212 @@
   <meta property="og:description" content="Dengan memohon rahmat Allah SWT, kami bermaksud menyelenggarakan acara pernikahan.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Aboreto&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
-  <noscript><style>#cover{display:none}</style></noscript>
+  <noscript><style>#cover{display:none}.reveal{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
-  <!-- Cover / sampul -->
+  <!-- Cover / sampul: foto latar penuh -->
   <div class="cover" id="cover">
-    <div class="cover-frame">
+    <img class="cover-bg" id="coverPhoto" src="assets/img/cover.svg" alt="">
+    <div class="cover-shade" aria-hidden="true"></div>
+    <div class="cover-content">
       <p class="demo-badge" id="demoBadge">Pratinjau template: ganti teks dan foto sebelum dibagikan</p>
-      <h1 class="cover-names" id="coverNames">Mempelai</h1>
-      <p class="cover-guest-label">Kepada Yth.<br>Bapak/Ibu/Saudara/i</p>
-      <p class="cover-guest" id="guestName">Nama Tamu</p>
-      <p class="cover-hint">Mohon maaf bila terdapat kesalahan penulisan nama dan gelar.</p>
-      <p class="cover-date" id="coverDate"></p>
-      <button class="btn" id="openButton" type="button">Buka Undangan</button>
-      <img class="cover-photo" id="coverPhoto" src="assets/img/cover.svg" alt="Foto cover mempelai">
+      <div class="cover-top">
+        <h1 class="cover-names font-accent"><span class="eyebrow">The Wedding Of</span><span id="coverNames">Mempelai</span></h1>
+      </div>
+      <div class="cover-bottom">
+        <p class="cover-guest-label">Yang terhormat,</p>
+        <p class="cover-guest" id="guestName">Nama Tamu</p>
+        <p class="cover-hint">Mohon maaf bila terdapat kesalahan penulisan nama dan gelar.</p>
+        <p class="cover-date" id="coverDate" hidden></p>
+        <button class="btn btn-light" id="openButton" type="button">Buka Undangan</button>
+      </div>
     </div>
   </div>
 
   <div class="page">
-    <!-- Hero -->
-    <section class="hero">
-      <p class="hero-date" id="heroDate">…</p>
-      <h2 class="hero-names" id="heroNames">Mempelai</h2>
-      <p class="hero-quote">Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan acara pernikahan dan mengundang Bapak/Ibu/Saudara/i untuk hadir.</p>
-      <svg class="ornament" width="180" height="24" viewBox="0 0 180 24" aria-hidden="true">
-        <line x1="8" y1="12" x2="74" y2="12" stroke="#a98548" stroke-width="1.5"/>
-        <circle cx="90" cy="12" r="5" fill="none" stroke="#a98548" stroke-width="1.5"/>
-        <line x1="106" y1="12" x2="172" y2="12" stroke="#a98548" stroke-width="1.5"/>
-      </svg>
-    </section>
-
-    <!-- Countdown -->
-    <section aria-label="Hitung mundur">
-      <h2>Hitung Mundur</h2>
-      <p class="section-lead" id="countTargetText">Menuju hari bahagia kami</p>
-      <div class="countdown">
-        <div class="count-cell"><span class="count-num" id="countDays">00</span><span class="count-label">Hari</span></div>
-        <div class="count-cell"><span class="count-num" id="countHours">00</span><span class="count-label">Jam</span></div>
-        <div class="count-cell"><span class="count-num" id="countMinutes">00</span><span class="count-label">Menit</span></div>
-        <div class="count-cell"><span class="count-num" id="countSeconds">00</span><span class="count-label">Detik</span></div>
+    <!-- Pembuka -->
+    <section class="slide slide-photo" aria-label="Pembuka undangan">
+      <img class="slide-bg" id="heroBg" src="assets/img/cover.svg" alt="">
+      <div class="slide-shade shade-bottom" aria-hidden="true"></div>
+      <div class="slide-content slide-content-end reveal">
+        <h2 class="hero-names font-accent"><span class="eyebrow">Kami mengundang Anda untuk menghadiri pernikahan</span><span id="heroNames">Mempelai</span></h2>
+        <svg class="ornament" width="180" height="24" viewBox="0 0 180 24" aria-hidden="true">
+          <line x1="8" y1="12" x2="74" y2="12" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="90" cy="12" r="5" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+          <line x1="106" y1="12" x2="172" y2="12" stroke="#ffffff" stroke-width="1.5"/>
+        </svg>
       </div>
     </section>
 
-    <!-- Mempelai -->
-    <section aria-label="Mempelai">
-      <h2>Dua Hati, Satu Cerita</h2>
-      <p class="section-lead">Assalamu’alaikum warahmatullahi wabarakatuh. Dengan hormat, kami mengundang Anda untuk menghadiri pernikahan kami.</p>
-      <div class="couple-grid">
-        <article class="couple-card">
-          <img class="couple-photo" id="groomPhoto" src="assets/img/groom.svg" alt="Foto mempelai pria">
-          <p class="couple-role">Mempelai Pria</p>
-          <h3 class="couple-nick" id="groomNick">…</h3>
-          <p class="couple-full" id="groomFull">…</p>
-          <p class="couple-parents"><span id="groomParentsLine">…</span><br><span id="groomParents">…</span></p>
-          <a class="couple-ig" id="groomIg" href="#" target="_blank" rel="noopener" hidden>Instagram</a>
-        </article>
-        <p class="ampersand" aria-hidden="true">&amp;</p>
-        <article class="couple-card">
-          <img class="couple-photo" id="bridePhoto" src="assets/img/bride.svg" alt="Foto mempelai wanita">
-          <p class="couple-role">Mempelai Wanita</p>
-          <h3 class="couple-nick" id="brideNick">…</h3>
-          <p class="couple-full" id="brideFull">…</p>
-          <p class="couple-parents"><span id="brideParentsLine">…</span><br><span id="brideParents">…</span></p>
-          <a class="couple-ig" id="brideIg" href="#" target="_blank" rel="noopener" hidden>Instagram</a>
-        </article>
+    <!-- Save the Date -->
+    <section class="slide slide-photo" aria-label="Save the date">
+      <img class="slide-bg" id="saveBg" src="assets/img/groom.svg" alt="">
+      <div class="slide-shade shade-bottom" aria-hidden="true"></div>
+      <div class="slide-content slide-content-end slide-center reveal">
+        <p class="save-title font-accent"><span>Save</span><span class="save-the">the</span><span>Date</span></p>
+        <p class="save-date" id="heroDate">…</p>
       </div>
     </section>
 
-    <!-- Acara -->
-    <section aria-label="Waktu dan tempat">
-      <h2>Waktu dan Tempat</h2>
-      <p class="section-lead">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.</p>
-      <div id="eventsWrap">
-        <article class="event-card" id="event-akad" hidden>
-          <h3 id="event-akad-title">Akad</h3>
-          <p class="event-day" id="event-akad-day">…</p>
-          <p class="event-time" id="event-akad-time">…</p>
-          <p class="event-venue" id="event-akad-venue">…</p>
+    <!-- Kutipan -->
+    <section class="slide slide-photo" id="quoteSection" aria-label="Ayat suci">
+      <img class="slide-bg" id="quoteBg" src="assets/img/galeri-1.svg" alt="">
+      <div class="slide-shade" aria-hidden="true"></div>
+      <div class="slide-content slide-content-center reveal">
+        <p class="quote-label font-accent">Q.S. Ar-Rum [30]: 21</p>
+        <p class="quote-arabic" dir="rtl" lang="ar">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَتَفَكَّرُونَ</p>
+        <p class="quote-text">“Di antara tanda-tanda kebesaran-Nya, Dia menciptakan pasangan untukmu dari jenismu sendiri agar hatimu tenteram, dan Dia menumbuhkan rasa kasih dan sayang di antaramu. Sungguh, pada yang demikian terdapat tanda-tanda bagi kaum yang berpikir.”</p>
+      </div>
+    </section>
+
+    <!-- Mempelai pria -->
+    <section class="slide slide-photo" aria-label="Mempelai pria">
+      <img class="slide-bg" id="groomPhoto" src="assets/img/groom.svg" alt="Foto mempelai pria">
+      <div class="slide-shade shade-bottom" aria-hidden="true"></div>
+      <div class="slide-content slide-content-bottomleft reveal">
+        <h3 class="spouse-name font-accent"><span class="slide-label">Groom</span><span id="groomFull">…</span></h3>
+        <span id="groomNick" hidden></span>
+        <p class="spouse-line"><span id="groomParentsLine">…</span><span class="line-grow" aria-hidden="true"></span></p>
+        <p class="spouse-parents" id="groomParents">…</p>
+        <a class="btn btn-light btn-sm couple-ig" id="groomIg" href="#" target="_blank" rel="noopener" hidden>Instagram</a>
+      </div>
+    </section>
+
+    <!-- Mempelai wanita -->
+    <section class="slide slide-photo" aria-label="Mempelai wanita">
+      <img class="slide-bg" id="bridePhoto" src="assets/img/bride.svg" alt="Foto mempelai wanita">
+      <div class="slide-shade shade-bottom" aria-hidden="true"></div>
+      <div class="slide-content slide-content-bottomleft reveal">
+        <h3 class="spouse-name font-accent"><span class="slide-label">Bride</span><span id="brideFull">…</span></h3>
+        <span id="brideNick" hidden></span>
+        <p class="spouse-line"><span id="brideParentsLine">…</span><span class="line-grow" aria-hidden="true"></span></p>
+        <p class="spouse-parents" id="brideParents">…</p>
+        <a class="btn btn-light btn-sm couple-ig" id="brideIg" href="#" target="_blank" rel="noopener" hidden>Instagram</a>
+      </div>
+    </section>
+
+    <!-- Akad -->
+    <section class="slide slide-photo event-slide" id="event-akad" aria-label="Acara akad" hidden>
+      <img class="slide-bg" id="akadBg" src="assets/img/galeri-2.svg" alt="">
+      <div class="slide-shade" aria-hidden="true"></div>
+      <div class="slide-content slide-content-center reveal">
+        <p class="slide-label font-accent" id="event-akad-title">Akad</p>
+        <p class="event-day font-accent" id="event-akad-day">…</p>
+        <p class="event-time" id="event-akad-time">…</p>
+        <a class="btn btn-light btn-sm" id="event-akad-calendar" href="#" target="_blank" rel="noopener" hidden>Add to Calendar</a>
+        <div class="event-place">
+          <h3 class="event-venue font-accent"><span class="slide-label">Tempat</span><span id="event-akad-venue">…</span></h3>
           <p class="event-address" id="event-akad-address">…</p>
-          <a class="btn btn-gold" id="event-akad-maps" href="#" target="_blank" rel="noopener">Petunjuk Lokasi</a>
-        </article>
-        <article class="event-card" id="event-resepsi" hidden>
-          <h3 id="event-resepsi-title">Resepsi</h3>
-          <p class="event-day" id="event-resepsi-day">…</p>
-          <p class="event-time" id="event-resepsi-time">…</p>
-          <p class="event-venue" id="event-resepsi-venue">…</p>
+          <a class="btn btn-light btn-sm" id="event-akad-maps" href="#" target="_blank" rel="noopener">Link Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resepsi -->
+    <section class="slide slide-photo event-slide" id="event-resepsi" aria-label="Acara resepsi" hidden>
+      <img class="slide-bg" id="resepsiBg" src="assets/img/galeri-3.svg" alt="">
+      <div class="slide-shade" aria-hidden="true"></div>
+      <div class="slide-content slide-content-center reveal">
+        <p class="slide-label font-accent" id="event-resepsi-title">Resepsi</p>
+        <p class="event-day font-accent" id="event-resepsi-day">…</p>
+        <p class="event-time" id="event-resepsi-time">…</p>
+        <a class="btn btn-light btn-sm" id="event-resepsi-calendar" href="#" target="_blank" rel="noopener" hidden>Add to Calendar</a>
+        <div class="event-place">
+          <h3 class="event-venue font-accent"><span class="slide-label">Tempat</span><span id="event-resepsi-venue">…</span></h3>
           <p class="event-address" id="event-resepsi-address">…</p>
-          <a class="btn btn-gold" id="event-resepsi-maps" href="#" target="_blank" rel="noopener">Petunjuk Lokasi</a>
-        </article>
+          <a class="btn btn-light btn-sm" id="event-resepsi-maps" href="#" target="_blank" rel="noopener">Link Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Denah lokasi -->
+    <section class="slide slide-plain map-slide" id="mapSection" aria-label="Denah lokasi">
+      <div class="slide-content slide-content-center slide-center reveal">
+        <div class="map-frame">
+          <iframe id="mapEmbed" title="Peta lokasi acara" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        <p class="map-caption"><span id="mapVenue"></span><br><span id="mapAddress"></span></p>
+        <a class="btn btn-light btn-sm" id="mapLink" href="#" target="_blank" rel="noopener">Petunjuk Ke Lokasi</a>
+      </div>
+    </section>
+
+    <!-- Hitung mundur -->
+    <section class="slide slide-photo" aria-label="Hitung mundur">
+      <img class="slide-bg" id="countBg" src="assets/img/galeri-4.svg" alt="">
+      <div class="slide-shade" aria-hidden="true"></div>
+      <div class="slide-content slide-content-center slide-center reveal">
+        <h2 class="countdown-title font-accent">Hitung Mundur Menuju Hari Spesial Kami</h2>
+        <p class="count-target" id="countTargetText">Menuju hari bahagia kami</p>
+        <div class="countdown">
+          <div class="count-cell"><span class="count-num font-accent" id="countDays">00</span><span class="count-label">Hari</span></div>
+          <div class="count-cell"><span class="count-num font-accent" id="countHours">00</span><span class="count-label">Jam</span></div>
+          <div class="count-cell"><span class="count-num font-accent" id="countMinutes">00</span><span class="count-label">Menit</span></div>
+          <div class="count-cell"><span class="count-num font-accent" id="countSeconds">00</span><span class="count-label">Detik</span></div>
+        </div>
       </div>
     </section>
 
     <!-- RSVP via WhatsApp -->
-    <section class="rsvp" id="rsvpSection" aria-label="Konfirmasi kehadiran">
-      <h2>Konfirmasi Kehadiran</h2>
-      <p class="section-lead">Mohon luangkan sejenak untuk memberi kabar kehadiran dan doa terbaik Anda untuk kami. Pesan akan terkirim melalui WhatsApp.</p>
-      <form class="rsvp-form" id="rsvpForm">
-        <label>Nama Anda
-          <input type="text" id="rsvpName" name="nama" required maxlength="80" placeholder="Nama tamu">
-        </label>
-        <label>Kehadiran
-          <select id="rsvpAttendance" name="kehadiran">
-            <option value="Hadir">Hadir</option>
-            <option value="Belum bisa hadir">Belum bisa hadir</option>
-          </select>
-        </label>
-        <label>Ucapan dan doa
-          <textarea id="rsvpMessage" name="ucapan" rows="3" maxlength="500" placeholder="Tulis ucapan untuk mempelai"></textarea>
-        </label>
-        <button class="btn" type="submit">Kirim via WhatsApp</button>
-        <p class="rsvp-note" id="rsvpNote" role="status"></p>
-      </form>
+    <section class="slide slide-photo" id="rsvpSection" aria-label="Konfirmasi kehadiran">
+      <img class="slide-bg" id="rsvpBg" src="assets/img/galeri-1.svg" alt="">
+      <div class="slide-shade" aria-hidden="true"></div>
+      <div class="slide-content slide-content-center reveal">
+        <h2 class="section-title-dark font-accent">RSVP</h2>
+        <p class="section-lead on-dark">Dengan tanpa mengurangi rasa hormat, mohon luangkan waktu sejenak untuk proses konfirmasi kehadiran lalu menuliskan doa/harapannya untuk pengantin. Pesan akan terkirim melalui WhatsApp.</p>
+        <form class="rsvp-form" id="rsvpForm">
+          <label>Nama Anda
+            <input type="text" id="rsvpName" name="nama" required maxlength="80" placeholder="Nama tamu">
+          </label>
+          <label>Kehadiran
+            <select id="rsvpAttendance" name="kehadiran">
+              <option value="Hadir">Hadir</option>
+              <option value="Belum bisa hadir">Belum bisa hadir</option>
+            </select>
+          </label>
+          <label>Ucapan dan doa
+            <textarea id="rsvpMessage" name="ucapan" rows="3" maxlength="500" placeholder="Tulis ucapan untuk mempelai"></textarea>
+          </label>
+          <button class="btn btn-light" type="submit">Kirim via WhatsApp</button>
+          <p class="rsvp-note" id="rsvpNote" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Amplop digital -->
+    <section class="slide slide-photo" id="giftSection" aria-label="Amplop digital" hidden>
+      <img class="slide-bg" id="giftBg" src="assets/img/cover.svg" alt="">
+      <div class="slide-shade" aria-hidden="true"></div>
+      <div class="slide-content slide-content-center reveal">
+        <h2 class="section-title-dark font-accent">Wedding Gift</h2>
+        <p class="section-lead on-dark">Untuk yang ingin berbagi kebahagiaan dengan memberikan hadiah melalui transfer, berikut kami sertakan nomor rekening di bawah:</p>
+        <div id="giftList"></div>
+      </div>
     </section>
 
     <!-- Galeri -->
-    <section id="gallerySection" aria-label="Galeri foto">
-      <h2>Momen Kami</h2>
-      <p class="section-lead">Beberapa potret sebelum hari bahagia.</p>
-      <div class="gallery-grid" id="galleryGrid"></div>
+    <section class="slide slide-plain" id="gallerySection" aria-label="Galeri foto">
+      <div class="slide-content slide-content-center reveal">
+        <h2 class="gallery-names font-accent"><span class="gallery-eyebrow">Momen Pre-Wedding</span><span id="galleryNames">Mempelai</span></h2>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
     </section>
 
     <!-- Penutup -->
-    <section aria-label="Penutup">
-      <h2>Terima Kasih</h2>
-      <p class="section-lead">Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Atas kehadiran serta doa yang diberikan, kami ucapkan terima kasih.</p>
-      <p>Wassalamu’alaikum warahmatullahi wabarakatuh.</p>
-      <p class="closing-names" id="closingNames">Mempelai</p>
+    <section class="slide slide-photo" aria-label="Penutup">
+      <img class="slide-bg" id="closingBg" src="assets/img/cover.svg" alt="">
+      <div class="slide-shade" aria-hidden="true"></div>
+      <div class="slide-content slide-content-center slide-center reveal">
+        <h2 class="closing-title font-accent">Terima Kasih</h2>
+        <p class="section-lead on-dark">Menjadi sebuah kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dalam hari bahagia kami. Terima kasih atas segala ucapan, doa, dan perhatian yang diberikan. Sampai jumpa di hari pernikahan kami!</p>
+        <p class="closing-names font-accent" id="closingNames">Mempelai</p>
+        <footer class="footer">
+          <p id="brandFooter">Undangan digital</p>
+          <p><a class="editor-link" href="editor.html">Editor undangan</a></p>
+        </footer>
+      </div>
     </section>
-
-    <footer class="footer">
-      <p id="brandFooter">Undangan digital</p>
-      <p><a class="editor-link" href="editor.html">Editor undangan</a></p>
-    </footer>
   </div>
 
   <audio id="bgMusic" loop preload="none"></audio>

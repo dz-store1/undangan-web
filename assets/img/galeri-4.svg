@@ -1,6 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Placeholder foto galeri 4">
-  <rect width="800" height="800" fill="#e9dfd2"/>
-  <circle cx="400" cy="360" r="150" fill="none" stroke="#a98548" stroke-width="4"/>
-  <text x="400" y="395" text-anchor="middle" font-family="Georgia, serif" font-size="110" fill="#6b4f2e">4</text>
-  <text x="400" y="610" text-anchor="middle" font-family="Georgia, serif" font-size="32" letter-spacing="4" fill="#8a6d43">FOTO GALERI 4</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Placeholder galeri 4">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c3a3b5"/><stop offset="1" stop-color="#55404f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#g)"/>
+  <circle cx="210" cy="230" r="76" fill="#fbeef3" opacity="0.85"/>
+  <path d="M0 570 Q 260 470 520 550 T 800 530 V800 H0 Z" fill="#5d4656" opacity="0.88"/>
+  <path d="M0 670 Q 320 590 600 650 T 800 640 V800 H0 Z" fill="#33252f"/>
+  <circle cx="330" cy="420" r="52" fill="none" stroke="#fdeef6" stroke-width="4" opacity="0.65"/>
+  <circle cx="470" cy="420" r="52" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.5"/>
 </svg>

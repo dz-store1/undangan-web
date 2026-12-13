@@ -102,14 +102,35 @@ test('halaman editor tersedia', () => {
   assert.match(html, /id="editorForm"/);
 });
 
-test('tombol Buka Undangan berada di atas foto cover', () => {
+test('cover memakai foto background full-bleed dengan tombol di blok tamu', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /<img class="cover-bg" id="coverPhoto"/);
+  const guestIndex = html.indexOf('id="guestName"');
   const buttonIndex = html.indexOf('id="openButton"');
-  const photoIndex = html.indexOf('id="coverPhoto"');
-  assert.ok(buttonIndex > -1 && photoIndex > -1);
-  assert.ok(buttonIndex < photoIndex, 'openButton harus muncul sebelum coverPhoto');
+  assert.ok(guestIndex > -1 && buttonIndex > guestIndex, 'tombol Buka Undangan muncul setelah sapaan tamu');
   const css = readFileSync(new URL('../assets/css/style.css', import.meta.url), 'utf8');
-  assert.match(css, /\.cover-photo\s*\{[^}]*aspect-ratio:\s*4 \/ 3/);
+  assert.match(css, /\.cover-bg\s*\{[^}]*object-fit:\s*cover/);
+  assert.match(css, /--font-accent:\s*"Aboreto"/);
+});
+
+test('section slide foto, save the date, kutipan, denah, dan amplop tersedia', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /class="slide-bg" id="heroBg"/);
+  assert.match(html, /id="quoteSection"/);
+  assert.match(html, /id="mapEmbed"/);
+  assert.match(html, /id="giftSection"/);
+  assert.match(html, /id="giftList"/);
+  const css = readFileSync(new URL('../assets/css/style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.slide-bg\s*\{[^}]*object-fit:\s*cover/);
+  assert.match(css, /rgb\(0 0 0 \/ 30%\)/);
+  const main = readFileSync(new URL('../assets/js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /calendar\.google\.com\/calendar\/render\?action=TEMPLATE/);
+  assert.match(main, /CONFIG\.gifts/);
+  assert.match(main, /google\.com\/maps\?q=/);
+  const editorHtml = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
+  assert.match(editorHtml, /id="gift0-number"/);
+  const config = readFileSync(new URL('../assets/js/config.js', import.meta.url), 'utf8');
+  assert.match(config, /"gifts":\s*\[|gifts:\s*\[/);
 });
 
 test('tombol bottom bar editor adalah Terbitkan dan tidak ada tombol unduh di bottom bar', () => {

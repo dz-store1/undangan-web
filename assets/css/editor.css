@@ -1,5 +1,7 @@
 /* Hallmark · app-screen · editor statis mobile-first */
 
+body { background: var(--color-sage-soft); }
+
 .editor-page {
   max-width: 880px;
   margin: 0 auto;

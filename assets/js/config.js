@@ -63,5 +63,6 @@ window.CONFIG = {
     }
   ],
   "whatsappNumber": "6281234567890",
+  "gifts": [],
   "musicUrl": ""
 };

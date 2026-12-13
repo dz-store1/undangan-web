@@ -33,7 +33,17 @@
   }
   function formatShortDate(iso) {
     var d = new Date(iso);
-    return String(d.getDate()).padStart(2, '0') + ' . ' + String(d.getMonth() + 1).padStart(2, '0') + ' . ' + d.getFullYear();
+    return String(d.getDate()).padStart(2, '0') + ' . ' + String(d.getMonth() + 1).padStart(2, '0') + ' . ' + String(d.getFullYear()).slice(2);
+  }
+  function calendarUrl(ev) {
+    var start = new Date(ev.startISO);
+    var end = ev.endISO ? new Date(ev.endISO) : new Date(start.getTime() + 2 * 3600000);
+    function stamp(d) { return d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'; }
+    var location = [ev.venue, ev.address].filter(Boolean).join(', ');
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+      + '&text=' + encodeURIComponent('The Wedding of ' + (CONFIG.coupleNickNames || ''))
+      + '&dates=' + stamp(start) + '/' + stamp(end)
+      + '&location=' + encodeURIComponent(location);
   }
   function setInstagram(linkId, handle) {
     var el = byId(linkId);
@@ -75,6 +85,11 @@
     if (maps) {
       if (ev.mapsUrl) maps.href = ev.mapsUrl; else maps.hidden = true;
     }
+    var calendar = byId('event-' + ev.key + '-calendar');
+    if (calendar) {
+      calendar.href = calendarUrl(ev);
+      calendar.hidden = false;
+    }
   }
 
   function renderGallery(items) {
@@ -98,6 +113,83 @@
         figure.appendChild(cap);
       }
       wrap.appendChild(figure);
+    });
+  }
+
+  function renderMap() {
+    var section = byId('mapSection');
+    var firstEvent = (CONFIG.events || []).find(function (e) { return e.startISO; });
+    if (!section || !firstEvent) { if (section) section.hidden = true; return; }
+    var query = firstEvent.address || firstEvent.venue || '';
+    // Alamat contoh template tidak bisa di-geocode Google; pakai landmark demo.
+    var embedQuery = /contoh/i.test(query) ? 'Monumen Nasional Jakarta' : query;
+    var embed = byId('mapEmbed');
+    if (embed && query) {
+      embed.src = 'https://www.google.com/maps?q=' + encodeURIComponent(embedQuery) + '&z=15&output=embed';
+    } else if (section) {
+      section.hidden = true;
+      return;
+    }
+    setText('mapVenue', firstEvent.venue);
+    setText('mapAddress', firstEvent.address);
+    var link = byId('mapLink');
+    if (link) link.href = firstEvent.mapsUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query));
+  }
+
+  function copyTextFallback(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); } catch (e) { /* abaikan */ }
+    area.remove();
+  }
+
+  function renderGifts() {
+    var section = byId('giftSection');
+    var list = byId('giftList');
+    if (!section || !list) return;
+    var gifts = (CONFIG.gifts || []).filter(function (g) { return g && g.number && String(g.number).trim(); });
+    if (!gifts.length) { section.hidden = true; return; }
+    gifts.forEach(function (gift) {
+      var block = document.createElement('div');
+      block.className = 'gift-block';
+      var bank = document.createElement('p');
+      bank.className = 'gift-bank font-accent';
+      bank.textContent = gift.bank || '';
+      var number = document.createElement('p');
+      number.className = 'gift-number';
+      number.textContent = gift.number;
+      var name = document.createElement('p');
+      name.className = 'gift-name';
+      name.textContent = gift.name || '';
+      var copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn btn-light btn-sm';
+      copyBtn.textContent = 'Salin Rekening';
+      copyBtn.setAttribute('data-copy', String(gift.number));
+      block.appendChild(bank);
+      block.appendChild(number);
+      block.appendChild(name);
+      block.appendChild(copyBtn);
+      list.appendChild(block);
+    });
+    list.addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('[data-copy]') : null;
+      if (!btn) return;
+      var num = btn.getAttribute('data-copy');
+      function done() {
+        btn.textContent = 'Tersalin';
+        window.setTimeout(function () { btn.textContent = 'Salin Rekening'; }, 2000);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(num).then(done, function () { copyTextFallback(num); done(); });
+      } else {
+        copyTextFallback(num);
+        done();
+      }
     });
   }
 
@@ -128,6 +220,20 @@
 
     renderGallery(CONFIG.gallery);
     setText('brandFooter', CONFIG.brandFooter || '');
+    setText('galleryNames', CONFIG.coupleNickNames);
+    renderMap();
+    renderGifts();
+
+    var galleryPhotos = (CONFIG.gallery || []).map(function (g) { return g && g.photo; }).filter(Boolean);
+    setImg('heroBg', CONFIG.coverPhoto);
+    setImg('saveBg', CONFIG.coverPhoto);
+    setImg('quoteBg', galleryPhotos[0] || CONFIG.coverPhoto);
+    setImg('akadBg', galleryPhotos[1] || CONFIG.coverPhoto);
+    setImg('resepsiBg', galleryPhotos[2] || CONFIG.coverPhoto);
+    setImg('countBg', galleryPhotos[3] || CONFIG.coverPhoto);
+    setImg('rsvpBg', galleryPhotos[0] || CONFIG.coverPhoto);
+    setImg('giftBg', CONFIG.coverPhoto);
+    setImg('closingBg', CONFIG.coverPhoto);
 
     var rsvpName = byId('rsvpName');
     if (rsvpName && guestName !== 'Nama Tamu') rsvpName.value = guestName;
@@ -195,9 +301,28 @@
     });
   }
 
+  function setupReveal() {
+    document.documentElement.classList.add('js');
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    items.forEach(function (el) { observer.observe(el); });
+  }
+
   renderAll();
   startCountdown();
   setupCover();
   setupMusic();
   setupRsvp();
+  setupReveal();
 })();
