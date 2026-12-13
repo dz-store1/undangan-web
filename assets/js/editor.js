@@ -30,6 +30,17 @@
     setStatus(msg);
     if (byId('editorStatus')) byId('editorStatus').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+  function syncPageBgControls() {
+    var modeEl = byId('f-pageBgMode');
+    var colorEl = byId('f-pageBgColor');
+    var fieldset = byId('pageBgFieldset');
+    if (!modeEl || !colorEl || !fieldset) return;
+    var isImage = modeEl.value === 'image';
+    fieldset.classList.toggle('mode-image', isImage);
+    fieldset.classList.toggle('mode-color', !isImage);
+    var hexEl = byId('pageBgHex');
+    if (hexEl) hexEl.textContent = colorEl.value.toUpperCase();
+  }
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
   function tzMinutes() { return parseInt(byId('f-tzOffset').value, 10) || 420; }
 
@@ -240,6 +251,10 @@
     setVal('f-brandFooter', config.brandFooter);
     setVal('f-whatsappNumber', config.whatsappNumber);
     setVal('f-musicUrl', config.musicUrl);
+    setVal('f-pageBgMode', config.pageBackgroundMode || 'color');
+    setVal('f-pageBgColor', config.pageBackgroundColor || '#4e5b41');
+    updatePhotoPreview('page-bg', config.pageBackgroundPhoto || 'assets/img/bg-halaman.svg');
+    syncPageBgControls();
 
     updatePhotoPreview('cover', config.coverPhoto || '');
     var p = config.mempelaiPria || {};
@@ -317,6 +332,9 @@
     cfg.brandFooter = val('f-brandFooter');
     cfg.whatsappNumber = Logic.sanitizePhone(val('f-whatsappNumber'));
     cfg.musicUrl = val('f-musicUrl');
+    cfg.pageBackgroundMode = val('f-pageBgMode') === 'image' ? 'image' : 'color';
+    cfg.pageBackgroundColor = val('f-pageBgColor') || '#4e5b41';
+    cfg.pageBackgroundPhoto = photoData['page-bg'] || cfg.pageBackgroundPhoto || 'assets/img/bg-halaman.svg';
 
     if (photoData.cover) cfg.coverPhoto = photoData.cover;
 
@@ -501,12 +519,14 @@
 
   /* ---------- Pasang semua handler ---------- */
   function initEditor() {
-    ['cover', 'groom', 'bride'].forEach(function (key) {
+    ['cover', 'groom', 'bride', 'page-bg'].forEach(function (key) {
       byId('photo-' + key).addEventListener('change', function (ev) {
         handlePhoto(key, ev.target.files[0]);
       });
     });
     byId('f-tzOffset').addEventListener('change', refreshEventTimesFromDataset);
+    byId('f-pageBgMode').addEventListener('change', syncPageBgControls);
+    byId('f-pageBgColor').addEventListener('input', syncPageBgControls);
     byId('editorForm').addEventListener('input', scheduleSaveDraft);
     byId('editorForm').addEventListener('change', scheduleSaveDraft);
     ['akad', 'resepsi'].forEach(function (key) {

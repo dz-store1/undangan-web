@@ -25,8 +25,7 @@
   --color-shade-75: rgb(0 0 0 / 75%);
   --color-line-light: rgb(255 255 255 / 35%);
   --color-white-75: rgb(255 255 255 / 75%);
-  --color-night-1: #3d4634;
-  --color-night-2: #23281e;
+  --page-bg: #4e5b41;
   --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-accent: "Aboreto", system-ui, sans-serif;
   --font-body: "Open Sans", "Segoe UI", Arial, sans-serif;
@@ -51,17 +50,18 @@ body {
   font-size: 16px;
   line-height: 1.6;
   color: var(--color-ink);
-  background: var(--color-sage-dark);
+  background: var(--page-bg);
 }
 
 .page {
   max-width: 560px;
   margin: 0 auto;
-  background: var(--color-sage-dark);
+  background: transparent;
   min-height: 100vh;
   box-shadow: var(--shadow-page);
   overflow-x: clip;
 }
+.page-bg-photo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 0; }
 
 section { padding: var(--space-section) 24px; text-align: center; }
 
@@ -171,7 +171,8 @@ h3 { font-size: 22px; font-weight: 600; }
   text-align: left;
   background: var(--color-sage-dark);
 }
-.slide-plain { background: linear-gradient(160deg, var(--color-night-1) 0%, var(--color-night-2) 100%); }
+.slide-plain { background: var(--page-bg); }
+body.page-bg-image .slide-plain { background: linear-gradient(to top, var(--color-shade-60), var(--color-shade-30)); }
 .slide.map-slide { min-height: 0; }
 .slide-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .slide-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, var(--color-shade-30), var(--color-shade-60)); }

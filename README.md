@@ -107,7 +107,10 @@ diunggah dari section *Foto Latar Section* di editor. Slide Groom dan
 Bride memakai foto mempelai masing-masing. Ganti foto-foto itu lewat
 editor (Foto Cover, Foto Latar Section, Mempelai) agar tidak ada dua
 section yang berlatar sama. Denah lokasi tertanam otomatis dari alamat
-acara pertama di konfigurasi. Foto yang diunggah lewat editor
+acara pertama di konfigurasi. Background paling belakang seluruh
+halaman juga dapat dipilih di section *Background Halaman* editor:
+mode *Warna tetap* dengan warna pilihan sendiri, atau mode *Gambar*
+dengan foto unggahan yang tampil di paling belakang. Foto yang diunggah lewat editor
 otomatis dikecilkan hingga **maksimal 200KB per foto** (dimensi
 maksimum 1000px, kualitas diturunkan adaptif bila perlu) supaya
 seluruh slot foto — cover, mempelai, galeri, dan latar section —

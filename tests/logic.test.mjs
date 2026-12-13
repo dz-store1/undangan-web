@@ -234,6 +234,33 @@ test('foto unggahan dibatasi maksimal 200KB per foto agar semua slot muat di pen
   assert.match(js, /attempt\(1000, 0\.82\)/);
 });
 
+test('background halaman paling belakang bisa warna tetap atau gambar dari editor', () => {
+  const config = readFileSync(new URL('../assets/js/config.js', import.meta.url), 'utf8');
+  assert.match(config, /pageBackgroundMode/);
+  assert.match(config, /pageBackgroundColor/);
+  assert.match(config, /pageBackgroundPhoto/);
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="pageBgPhoto"/);
+  const css = readFileSync(new URL('../assets/css/style.css', import.meta.url), 'utf8');
+  assert.match(css, /--page-bg:/);
+  assert.match(css, /\.page-bg-photo\s*\{/);
+  assert.match(css, /\.slide-plain\s*\{[^}]*var\(--page-bg\)/);
+  const main = readFileSync(new URL('../assets/js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /setProperty\('--page-bg'/);
+  assert.match(main, /pageBackgroundMode/);
+  const editorHtml = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
+  assert.match(editorHtml, /id="f-pageBgMode"/);
+  assert.match(editorHtml, /id="f-pageBgColor"/);
+  assert.match(editorHtml, /id="photo-page-bg"/);
+  const editorJs = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
+  assert.match(editorJs, /cfg\.pageBackgroundMode/);
+  assert.match(editorJs, /photoData\['page-bg'\]/);
+  assert.match(editorJs, /syncPageBgControls/);
+  const editorCss = readFileSync(new URL('../assets/css/editor.css', import.meta.url), 'utf8');
+  assert.match(editorCss, /mode-color/);
+  assert.match(editorCss, /mode-image #pageBgColorLabel/);
+});
+
 test('sesi login editor tidak disimpan sehingga refresh meminta kata sandi lagi', () => {
   const js = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
   assert.equal(js.includes('sessionStorage'), false);

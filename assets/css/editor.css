@@ -50,7 +50,7 @@ body { background: var(--color-sage-soft); }
 @media (max-width: 640px) { .field-grid.two { grid-template-columns: minmax(0, 1fr); } }
 
 .editor-fieldset label { display: grid; gap: 8px; font-size: 15px; font-weight: 600; color: var(--color-sage-dark); text-align: left; }
-.editor-fieldset input[type="text"], .editor-fieldset input[type="url"], .editor-fieldset select, .editor-fieldset input[type="date"], .editor-fieldset input[type="time"], .editor-fieldset textarea {
+.editor-fieldset input[type="text"], .editor-fieldset input[type="url"], .editor-fieldset select, .editor-fieldset input[type="date"], .editor-fieldset input[type="time"], .editor-fieldset input[type="color"], .editor-fieldset textarea {
   font-family: var(--font-body);
   font-size: 16px;
   color: var(--color-ink);
@@ -110,6 +110,10 @@ body { background: var(--color-sage-soft); }
 
 .photo-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .photo-row > .field-grid { flex: 1; min-width: 0; }
+#pageBgFieldset.mode-color #pageBgPhotoRow { opacity: 0.45; }
+#pageBgFieldset.mode-image #pageBgColorLabel { opacity: 0.45; }
+#f-pageBgColor { height: 48px; padding: 4px 8px; }
+.page-bg-hex { font-weight: 600; }
 .photo-thumb { width: 76px; height: 92px; object-fit: cover; border-radius: 38px 38px 10px 10px; border: 1px solid var(--color-line); background: var(--color-sage-soft); flex: none; }
 .photo-path { color: var(--color-muted); font-size: 13px; overflow-wrap: anywhere; }
 

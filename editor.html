@@ -64,6 +64,33 @@
           </div>
         </fieldset>
 
+        <fieldset class="editor-fieldset" id="pageBgFieldset">
+          <legend>Background Halaman</legend>
+          <div class="field-grid">
+            <label>Tipe background halaman
+              <select id="f-pageBgMode">
+                <option value="color">Warna tetap</option>
+                <option value="image">Gambar</option>
+              </select>
+            </label>
+            <label id="pageBgColorLabel">Warna background
+              <input type="color" id="f-pageBgColor" value="#4e5b41">
+              <span class="page-bg-hex" id="pageBgHex">#4E5B41</span>
+            </label>
+            <div class="photo-row" id="pageBgPhotoRow">
+              <img class="photo-thumb" id="preview-page-bg" src="assets/img/bg-halaman.svg" alt="Pratinjau background halaman">
+              <div class="field-grid">
+                <label class="photo-picker" for="photo-page-bg">
+                  <span class="photo-picker-title" id="pickertitle-page-bg">Pilih foto background</span>
+                  <span class="photo-picker-name" id="filename-page-bg">Foto bawaan template</span>
+                </label>
+                <input type="file" id="photo-page-bg" accept="image/*" hidden>
+              </div>
+            </div>
+            <p class="login-note" style="margin:0">Warna tetap menjadi dasar di belakang semua section. Bila memilih Gambar, foto ini tampil di paling belakang menggantikan warna.</p>
+          </div>
+        </fieldset>
+
         <fieldset class="editor-fieldset">
           <legend>Foto Cover</legend>
           <div class="photo-row">

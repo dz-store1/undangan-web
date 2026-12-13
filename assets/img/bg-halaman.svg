@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" role="img" aria-label="Placeholder background halaman">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d7263"/><stop offset="1" stop-color="#2b362a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1200" fill="url(#g)"/>
+  <path d="M140 1180 V420 a260 260 0 0 1 520 0 V1180" fill="none" stroke="#e8cf9a" stroke-width="3" opacity="0.3"/>
+  <circle cx="400" cy="430" r="150" fill="#f2ddae" opacity="0.18"/>
+  <circle cx="150" cy="880" r="120" fill="#ffffff" opacity="0.08"/>
+  <circle cx="660" cy="950" r="150" fill="#ffffff" opacity="0.07"/>
+  <circle cx="620" cy="260" r="9" fill="#ffffff" opacity="0.25"/>
+  <circle cx="190" cy="300" r="7" fill="#ffffff" opacity="0.22"/>
+</svg>

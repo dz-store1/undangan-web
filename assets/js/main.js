@@ -197,7 +197,25 @@
     });
   }
 
+  function renderPageBackground() {
+    var mode = CONFIG.pageBackgroundMode === 'image' ? 'image' : 'color';
+    var color = CONFIG.pageBackgroundColor || '#4e5b41';
+    document.documentElement.style.setProperty('--page-bg', color);
+    var img = byId('pageBgPhoto');
+    if (img) {
+      if (mode === 'image' && CONFIG.pageBackgroundPhoto) {
+        img.src = CONFIG.pageBackgroundPhoto;
+        img.hidden = false;
+        document.body.classList.add('page-bg-image');
+      } else {
+        img.hidden = true;
+        document.body.classList.remove('page-bg-image');
+      }
+    }
+  }
+
   function renderAll() {
+    renderPageBackground();
     var guestName = Logic.getGuestName(window.location.search);
     setText('guestName', guestName);
 
